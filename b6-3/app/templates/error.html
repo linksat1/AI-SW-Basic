@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ status_code }} · 이웃 물품 대여소{% endblock %}
+{% block content %}
+<section class="narrow card error-card">
+  <p class="error-code">{{ status_code }}</p>
+  <h1>{{ title }}</h1>
+  <p>{{ message }}</p>
+  <p>
+    <a class="btn btn-ghost" href="javascript:history.back()">이전 화면</a>
+    <a class="btn" href="{{ '/app' if current_user else '/' }}">{{ '대시보드' if current_user else '홈' }}으로</a>
+  </p>
+</section>
+{% endblock %}

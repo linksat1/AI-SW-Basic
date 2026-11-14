@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_macros.html" import rental_table %}
+{% block title %}대시보드 · 이웃 물품 대여소{% endblock %}
+{% block content %}
+<h1>{{ current_user.nickname }}님의 대시보드</h1>
+<p class="actions">
+  <a class="btn" href="/app/items/new">+ 물품 등록</a>
+  <a class="btn btn-ghost" href="/app/items?available=1">빌릴 수 있는 물품 보기</a>
+</p>
+
+<section class="card">
+  <h2>처리할 요청 <span class="count">{{ incoming|length }}</span></h2>
+  <p class="muted">내 물품에 들어온 대여 요청입니다. 클릭해서 승인/거절하세요.</p>
+  {{ rental_table(incoming, current_user, "새로 들어온 요청이 없습니다.") }}
+</section>
+
+<section class="card">
+  <h2>내가 빌려준 물품 <span class="count">{{ lent_out|length }}</span></h2>
+  {{ rental_table(lent_out, current_user, "빌려준 물품이 없습니다.") }}
+</section>
+
+<section class="card">
+  <h2>내가 빌리는 중 <span class="count">{{ borrowing|length }}</span></h2>
+  {{ rental_table(borrowing, current_user, "빌리고 있는 물품이 없습니다.") }}
+</section>
+{% endblock %}

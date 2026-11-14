@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}거래 #{{ rental.id }} · 이웃 물품 대여소{% endblock %}
+{% block content %}
+<p><a href="/app/rentals">← 내 거래</a></p>
+<section class="card">
+  <h1>거래 #{{ rental.id }} <span id="current-status">{{ status_badge(rental.status) }}</span></h1>
+  <dl class="meta">
+    <dt>물품</dt><dd><a href="/app/items/{{ rental.item.id }}">{{ rental.item.name }}</a> ({{ rental.item.category }})</dd>
+    <dt>소유자</dt><dd><a href="/app/members/{{ rental.item.owner.id }}">{{ rental.item.owner.nickname }}</a>{% if rental.item.owner_id == current_user.id %} (나){% endif %}</dd>
+    <dt>대여자</dt><dd><a href="/app/members/{{ rental.borrower.id }}">{{ rental.borrower.nickname }}</a>{% if rental.borrower_id == current_user.id %} (나){% endif %}</dd>
+    <dt>요청 메시지</dt><dd>{{ rental.message or "-" }}</dd>
+  </dl>
+
+  {% if actions %}
+  <div class="actions">
+    {% for action, label in actions %}
+      <form method="post" action="/app/rentals/{{ rental.id }}/{{ action }}" class="inline">
+        <button class="btn {% if action in ('reject', 'cancel') %}btn-danger{% endif %}" type="submit">{{ label }}</button>
+      </form>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted">
+    {% if rental.status.is_active %}상대 회원의 처리를 기다리는 중입니다.{% else %}종료된 거래입니다.{% endif %}
+  </p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>상태 변경 이력</h2>
+  <ol class="timeline">
+    {% for log in rental.logs %}
+      <li>
+        <span class="muted">{{ log.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+        {% if log.from_status %}{{ status_badge(log.from_status) }} →{% else %}<span class="muted">생성</span> →{% endif %}
+        {{ status_badge(log.to_status) }}
+        <span class="muted">by {{ log.actor.nickname if log.actor else "탈퇴한 회원" }}</span>
+      </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endblock %}

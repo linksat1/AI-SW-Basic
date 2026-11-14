@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avail_badge, status_badge %}
+{% block title %}{{ item.name }} · 이웃 물품 대여소{% endblock %}
+{% block content %}
+<p><a href="/app/items">← 물품 목록</a></p>
+<section class="card">
+  <h1>{{ item.name }} {{ avail_badge(item) }}</h1>
+  <dl class="meta">
+    <dt>카테고리</dt><dd>{{ item.category }}</dd>
+    <dt>소유자</dt><dd><a href="/app/members/{{ item.owner.id }}">{{ item.owner.nickname }}</a> (@{{ item.owner.username }})</dd>
+    <dt>등록일</dt><dd>{{ item.created_at.strftime('%Y-%m-%d') }}</dd>
+  </dl>
+  <p>{{ item.description or "설명이 없습니다." }}</p>
+
+  {% if is_owner %}
+    <form method="post" action="/app/items/{{ item.id }}/delete" class="inline"
+          onsubmit="return confirm('이 물품과 끝난 대여기록을 삭제할까요?');">
+      <button class="btn btn-danger" type="submit">물품 삭제</button>
+    </form>
+  {% elif my_active %}
+    <p class="flash flash-info">이미 <a href="/app/rentals/{{ my_active.id }}">진행 중인 거래 #{{ my_active.id }}</a>가 있습니다 ({{ my_active.status.label }}).</p>
+  {% elif item.is_available %}
+    <form method="post" action="/app/items/{{ item.id }}/rent" class="form">
+      <label>소유자에게 남길 말 <input name="message" maxlength="200" placeholder="예: 이번 주말에 쓰고 일요일에 돌려드릴게요"></label>
+      <button class="btn" type="submit">대여 요청하기</button>
+    </form>
+  {% else %}
+    <p class="muted">지금은 다른 회원이 대여 중입니다.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>이 물품의 대여기록 <span class="count">{{ item.rentals|length }}</span></h2>
+  {% if item.rentals %}
+  <table class="table">
+    <thead><tr><th>#</th><th>대여자</th><th>상태</th><th>요청일</th></tr></thead>
+    <tbody>
+    {% for r in item.rentals %}
+      <tr>
+        <td>{% if is_owner or r.borrower_id == current_user.id %}<a href="/app/rentals/{{ r.id }}">#{{ r.id }}</a>{% else %}#{{ r.id }}{% endif %}</td>
+        <td><a href="/app/members/{{ r.borrower.id }}">{{ r.borrower.nickname }}</a></td>
+        <td>{{ status_badge(r.status) }}</td>
+        <td>{{ r.created_at.strftime('%Y-%m-%d') }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="muted">아직 대여기록이 없습니다.</p>{% endif %}
+</section>
+{% endblock %}

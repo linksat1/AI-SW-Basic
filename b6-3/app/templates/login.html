@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}로그인 · 이웃 물품 대여소{% endblock %}
+{% block content %}
+<section class="narrow card">
+  <h1>로그인</h1>
+  {% if next %}<p class="flash flash-info">로그인이 필요한 페이지입니다. 로그인하면 요청한 페이지로 이동합니다.</p>{% endif %}
+  {% if error %}<p class="flash flash-error" role="alert">로그인 실패: {{ error }}</p>{% endif %}
+  <form method="post" action="/login" class="form">
+    <input type="hidden" name="next" value="{{ next }}">
+    <label>아이디 <input name="username" value="{{ username or '' }}" required autofocus autocomplete="username"></label>
+    <label>비밀번호 <input name="password" type="password" required autocomplete="current-password"></label>
+    <button class="btn" type="submit">로그인</button>
+  </form>
+  <p class="muted">테스트 계정: alice / alice1234 · bob / bob12345 · carol / carol1234</p>
+  <p class="muted">계정이 없나요? <a href="/signup">회원가입</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avail_badge, status_badge %}
+{% block title %}{{ member.nickname }} · 이웃 물품 대여소{% endblock %}
+{% block content %}
+<p><a href="/app/members">← 회원 목록</a></p>
+<section class="card">
+  <h1>{{ member.nickname }} <small class="muted">@{{ member.username }}</small>{% if is_me %} <small>(나)</small>{% endif %}</h1>
+  <p class="muted">가입일 {{ member.created_at.strftime('%Y-%m-%d') }}</p>
+</section>
+
+<section class="card">
+  <h2>등록한 물품 <span class="count">{{ member.items|length }}</span></h2>
+  {% if member.items %}
+  <table class="table">
+    <thead><tr><th>물품</th><th>카테고리</th><th>상태</th><th>누적 대여</th></tr></thead>
+    <tbody>
+    {% for item in member.items %}
+      <tr>
+        <td><a href="/app/items/{{ item.id }}">{{ item.name }}</a></td>
+        <td>{{ item.category }}</td>
+        <td>{{ avail_badge(item) }}</td>
+        <td>{{ item.rentals|selectattr("status.value", "equalto", "RETURNED")|list|length }}회</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="muted">등록한 물품이 없습니다.</p>{% endif %}
+</section>
+
+<section class="card">
+  <h2>빌린 기록 <span class="count">{{ member.rentals|length }}</span></h2>
+  {% if member.rentals %}
+  <table class="table">
+    <thead><tr><th>물품</th><th>빌려준 회원</th><th>상태</th><th>요청일</th></tr></thead>
+    <tbody>
+    {% for r in member.rentals %}
+      <tr>
+        <td><a href="/app/items/{{ r.item.id }}">{{ r.item.name }}</a></td>
+        <td><a href="/app/members/{{ r.item.owner.id }}">{{ r.item.owner.nickname }}</a></td>
+        <td>{{ status_badge(r.status) }}</td>
+        <td>{{ r.created_at.strftime('%Y-%m-%d') }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="muted">빌린 기록이 없습니다.</p>{% endif %}
+</section>
+
+{% if is_me %}
+<section class="card danger-zone">
+  <h2>회원 탈퇴</h2>
+  <p class="muted">등록한 물품과 그 대여기록, 끝난 내 대여기록이 함께 삭제됩니다. 진행 중인 거래가 있으면 탈퇴할 수 없습니다.</p>
+  <form method="post" action="/app/me/delete" onsubmit="return confirm('정말 탈퇴할까요?');">
+    <button class="btn btn-danger" type="submit">탈퇴하기</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

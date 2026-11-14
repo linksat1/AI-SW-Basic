@@ -1,0 +1,29 @@
+{% macro status_badge(status) -%}
+  <span class="badge {{ STATUS_BADGE[status.value] }}">{{ status.label }}</span>
+{%- endmacro %}
+
+{% macro avail_badge(item) -%}
+  {% if item.is_available %}<span class="badge badge-done">대여가능</span>{% else %}<span class="badge badge-active">대여중</span>{% endif %}
+{%- endmacro %}
+
+{% macro rental_table(rentals, current_user, empty="거래가 없습니다.") -%}
+  {% if rentals %}
+  <table class="table">
+    <thead><tr><th>#</th><th>물품</th><th>소유자</th><th>대여자</th><th>상태</th><th>요청일</th></tr></thead>
+    <tbody>
+    {% for r in rentals %}
+      <tr>
+        <td><a href="/app/rentals/{{ r.id }}">#{{ r.id }}</a></td>
+        <td><a href="/app/items/{{ r.item.id }}">{{ r.item.name }}</a></td>
+        <td><a href="/app/members/{{ r.item.owner.id }}">{{ r.item.owner.nickname }}</a>{% if r.item.owner_id == current_user.id %} <small>(나)</small>{% endif %}</td>
+        <td><a href="/app/members/{{ r.borrower.id }}">{{ r.borrower.nickname }}</a>{% if r.borrower_id == current_user.id %} <small>(나)</small>{% endif %}</td>
+        <td>{{ status_badge(r.status) }}</td>
+        <td>{{ r.created_at.strftime('%Y-%m-%d') }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">{{ empty }}</p>
+  {% endif %}
+{%- endmacro %}

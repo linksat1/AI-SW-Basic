@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_macros.html" import rental_table %}
+{% block title %}내 거래 · 이웃 물품 대여소{% endblock %}
+{% block content %}
+<h1>내 거래</h1>
+<form method="get" action="/app/rentals" class="filters card">
+  <select name="role">
+    <option value="all" {% if role == 'all' %}selected{% endif %}>전체</option>
+    <option value="borrowed" {% if role == 'borrowed' %}selected{% endif %}>내가 빌린 것</option>
+    <option value="lent" {% if role == 'lent' %}selected{% endif %}>내가 빌려준 것</option>
+  </select>
+  <select name="status">
+    <option value="">모든 상태</option>
+    {% for s in statuses %}<option value="{{ s.value }}" {% if s.value == status %}selected{% endif %}>{{ s.label }}</option>{% endfor %}
+  </select>
+  <button class="btn" type="submit">필터</button>
+  <a class="btn btn-ghost" href="/app/rentals">초기화</a>
+</form>
+<section class="card">
+  {{ rental_table(rentals, current_user, "조건에 맞는 거래가 없습니다.") }}
+</section>
+{% endblock %}

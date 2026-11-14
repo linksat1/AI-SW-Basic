@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}회원 · 이웃 물품 대여소{% endblock %}
+{% block content %}
+<h1>회원 목록</h1>
+<table class="table card">
+  <thead><tr><th>닉네임</th><th>아이디</th><th>등록 물품 수</th><th>가입일</th></tr></thead>
+  <tbody>
+  {% for m in members %}
+    <tr>
+      <td><a href="/app/members/{{ m.id }}">{{ m.nickname }}</a>{% if m.id == current_user.id %} <small>(나)</small>{% endif %}</td>
+      <td>@{{ m.username }}</td>
+      <td>{{ m.items|length }}</td>
+      <td>{{ m.created_at.strftime('%Y-%m-%d') }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

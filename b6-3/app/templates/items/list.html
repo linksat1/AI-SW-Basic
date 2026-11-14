@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avail_badge %}
+{% block title %}물품 · 이웃 물품 대여소{% endblock %}
+{% block content %}
+<h1>물품 목록</h1>
+
+<form method="get" action="/app/items" class="filters card">
+  <input name="q" value="{{ q }}" placeholder="이름·설명 검색">
+  <select name="category">
+    <option value="">전체 카테고리</option>
+    {% for c in categories %}<option value="{{ c }}" {% if c == category %}selected{% endif %}>{{ c }}</option>{% endfor %}
+  </select>
+  <label class="check"><input type="checkbox" name="available" value="1" {% if available %}checked{% endif %}> 대여 가능만</label>
+  <button class="btn" type="submit">검색</button>
+  <a class="btn btn-ghost" href="/app/items">초기화</a>
+  <a class="btn" href="/app/items/new">+ 물품 등록</a>
+</form>
+
+<p class="muted">{{ items|length }}개 물품</p>
+{% if items %}
+<table class="table">
+  <thead><tr><th>물품</th><th>카테고리</th><th>소유자</th><th>상태</th></tr></thead>
+  <tbody>
+  {% for item in items %}
+    <tr>
+      <td><a href="/app/items/{{ item.id }}">{{ item.name }}</a></td>
+      <td>{{ item.category }}</td>
+      <td><a href="/app/members/{{ item.owner.id }}">{{ item.owner.nickname }}</a>{% if item.owner_id == current_user.id %} <small>(나)</small>{% endif %}</td>
+      <td>{{ avail_badge(item) }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="card muted">조건에 맞는 물품이 없습니다.</p>
+{% endif %}
+{% endblock %}

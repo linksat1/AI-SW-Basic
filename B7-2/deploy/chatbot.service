@@ -1,0 +1,19 @@
+# systemd 서비스 파일 (Ubuntu 서버 배포용)
+# 설치: sudo cp deploy/chatbot.service /etc/systemd/system/ && sudo systemctl daemon-reload
+#       sudo systemctl enable --now chatbot
+# 로그: journalctl -u chatbot -f   또는   tail -f /home/ubuntu/chatbot/logs/app.log
+[Unit]
+Description=AI Chatbot v2 (FastAPI)
+After=network.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/chatbot
+# .env 의 값을 환경 변수로 읽는다 (파일 권한: chmod 600 .env)
+EnvironmentFile=/home/ubuntu/chatbot/.env
+ExecStart=/home/ubuntu/chatbot/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --proxy-headers
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}AI 챗봇{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">AI 챗봇</a>
+    <nav>
+      {% if user %}
+        <a href="/chat">채팅</a>
+        {% if user.is_admin %}<a href="/admin">관리자</a>{% endif %}
+        <span class="who">{{ user.username }}</span>
+        <form method="post" action="/logout" class="inline">
+          <button type="submit" class="link">로그아웃</button>
+        </form>
+      {% else %}
+        <a href="/login">로그인</a>
+        <a href="/signup">회원가입</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main class="{% block main_class %}page{% endblock %}">
+    {% block content %}{% endblock %}
+  </main>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

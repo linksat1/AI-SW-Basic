@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}회원가입 · AI 챗봇{% endblock %}
+{% block content %}
+<section class="card auth">
+  <h1>회원가입</h1>
+  {% if error %}<p class="alert error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="/signup">
+    <label>아이디
+      <input name="username" value="{{ username or '' }}" pattern="[A-Za-z0-9_]{3,20}"
+             title="영문, 숫자, 밑줄(_) 3~20자" autocomplete="username" required autofocus>
+      <span class="hint">영문, 숫자, 밑줄(_) 3~20자</span>
+    </label>
+    <label>비밀번호
+      <input name="password" type="password" minlength="8" maxlength="64" autocomplete="new-password" required>
+      <span class="hint">8~64자</span>
+    </label>
+    <label>비밀번호 확인
+      <input name="password_confirm" type="password" minlength="8" maxlength="64" autocomplete="new-password" required>
+    </label>
+    <button type="submit" class="primary">가입하고 시작하기</button>
+  </form>
+  <p class="muted small">이미 계정이 있나요? <a href="/login">로그인</a></p>
+</section>
+{% endblock %}

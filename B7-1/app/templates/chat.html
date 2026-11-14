@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}채팅 · AI 챗봇{% endblock %}
+{% block main_class %}chat-page{% endblock %}
+{% block content %}
+<section class="chat" data-max-chars="{{ max_chars }}">
+  <div class="chat-head">
+    <h1>무엇이든 물어보세요</h1>
+    <span class="muted small">모델: {{ ai_model }} · 최근 대화를 기억해 이어서 답합니다</span>
+  </div>
+  <ol id="messages" class="messages" aria-live="polite">
+    <li class="empty muted" id="empty">아직 대화가 없습니다. 첫 질문을 입력해 보세요.</li>
+  </ol>
+  <form id="chat-form" class="composer">
+    <textarea id="question" name="message" rows="2" placeholder="질문을 입력하세요 (Enter 전송, Shift+Enter 줄바꿈)"
+              maxlength="{{ max_chars }}" required></textarea>
+    <div class="composer-bar">
+      <span id="counter" class="muted small">0 / {{ max_chars }}</span>
+      <button id="send" type="submit" class="primary">보내기</button>
+    </div>
+    <p id="form-error" class="alert error hidden" role="alert"></p>
+  </form>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', path='chat.js') }}"></script>{% endblock %}

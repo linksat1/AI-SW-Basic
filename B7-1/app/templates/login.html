@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}로그인 · AI 챗봇{% endblock %}
+{% block content %}
+<section class="card auth">
+  <h1>로그인</h1>
+  <p class="muted">챗봇은 로그인한 사용자만 사용할 수 있습니다.</p>
+  {% if notice == "login_required" %}<p class="alert info">로그인 후 이용해 주세요.</p>{% endif %}
+  {% if notice == "logged_out" %}<p class="alert info">로그아웃되었습니다.</p>{% endif %}
+  {% if error %}<p class="alert error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="/login">
+    <label>아이디
+      <input name="username" value="{{ username or '' }}" autocomplete="username" required autofocus>
+    </label>
+    <label>비밀번호
+      <input name="password" type="password" autocomplete="current-password" required>
+    </label>
+    <button type="submit" class="primary">로그인</button>
+  </form>
+  <p class="muted small">계정이 없나요? <a href="/signup">회원가입</a></p>
+</section>
+{% endblock %}

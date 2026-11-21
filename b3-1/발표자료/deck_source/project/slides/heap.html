@@ -1,0 +1,52 @@
+<section id="heap" style="gap:28px;">
+<div class="head">
+<p class="eyebrow">항목 3 · TTL ① 최소 힙</p>
+<h2>최소 힙: 가장 먼저 만료될 키가 항상 맨 위</h2>
+</div>
+<div class="easy">
+<p class="pill">쉽게 말하면</p>
+<p class="say">응급실 대기실처럼 <b>가장 급한 사람이 항상 맨 앞</b>에 오도록 정리해 두는 구조. 맨 위 하나만 보면 다음에 만료될 키를 바로 안다</p>
+</div>
+<div class="cols-46">
+<div class="stack" style="gap:16px;">
+<div class="tree">
+<x-connector class="tline" x1="320" y1="64" x2="140" y2="130" head="none"></x-connector>
+<x-connector class="tline" x1="320" y1="64" x2="500" y2="130" head="none"></x-connector>
+<x-connector class="tline" x1="140" y1="194" x2="90" y2="260" head="none"></x-connector>
+<x-connector class="tline" x1="140" y1="194" x2="290" y2="260" head="none"></x-connector>
+<p class="hn root" style="left:230px; top:0px;">(103,"b")</p>
+<p class="hn" style="left:50px; top:130px;">(105,"a")</p>
+<p class="hn" style="left:410px; top:130px;">(108,"d")</p>
+<p class="hn" style="left:0px; top:260px;">(109,"c")</p>
+<p class="hn" style="left:200px; top:260px;">(112,"e")</p>
+</div>
+<p class="small muted">(만료 시각, 키) · 숫자가 작을수록 먼저 만료<br>실제로는 배열에 맨 위부터 [0], [1], [2] … 순서로 저장</p>
+</div>
+<div class="stack" style="gap:16px;">
+<table style="font-size:24px;">
+<tr class="th"><th style="width:30%">방법</th><th style="width:36%">다음 만료 키 찾기</th><th>새 EXPIRE 넣기</th></tr>
+<tr><td>전부 훑기</td><td>느림 O(n)</td><td>빠름 O(1)</td></tr>
+<tr class="zebra"><td>정렬해 두기</td><td>빠름 O(1)</td><td>느림 O(n)</td></tr>
+<tr class="hlrow"><td>최소 힙</td><td>빠름 O(1)</td><td>꽤 빠름 O(log n)</td></tr>
+</table>
+<div class="card">
+<p class="k">규칙은 하나: 부모 ≤ 자식</p>
+<p class="t"><b>넣을 때</b> 맨 끝에 넣고, 부모보다 작으면 위로 자리 바꾸기<br><b>꺼낼 때</b> 맨 위를 빼고 마지막 것을 올린 뒤, 더 작은 자식과 자리 바꾸며 내려가기</p>
+</div>
+</div>
+</div>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 항목 3</p><p class="pg"></p></div>
+<aside>[이 슬라이드가 설명하는 것] TTL(만료 시간) 관리에 최소 힙을 쓴 이유입니다. 평가 질문 “TTL 관리에 힙을 사용한 이유(가장 빠른 만료를 빠르게 찾는 성질)를 설명할 수 있는가”에 대한 답입니다.
+
+[대본] “TTL을 관리하려면 계속 ‘지금 만료된 키가 있나? 다음에 만료될 키는 누구지?’를 물어야 합니다. 이 질문에 빨리 답하려고 최소 힙을 썼습니다.
+최소 힙은 응급실 대기실처럼 가장 급한 것이 항상 맨 앞에 오도록 정리해 두는 구조입니다. 규칙은 ‘부모가 자식보다 작거나 같다’ 하나뿐이라서, 맨 위(root)가 항상 전체에서 가장 작은 값, 즉 가장 먼저 만료될 키입니다. 그래서 맨 위를 보는 건 O(1)입니다.
+새 EXPIRE를 넣을 때는 맨 끝에 넣고 부모보다 작으면 위로 자리를 바꾸고, 꺼낼 때는 맨 위를 빼고 마지막 것을 올린 뒤 아래로 자리를 바꿉니다. 트리 높이만큼만 움직이니 O(log n)입니다.
+전부 훑는 방법은 찾을 때마다 O(n)이고, 정렬해 두는 방법은 넣을 때마다 자리를 찾아 끼우느라 O(n)입니다. 힙은 찾기와 넣기 모두 빠른 중간 지점입니다.”
+
+[용어] O(log n): 데이터가 2배로 늘어도 한 단계만 더 하면 되는 속도. 키가 100만 개여도 약 20번이면 끝.
+
+[질문 대비] “트리인데 왜 배열로 만들었어요?” → “힙은 왼쪽부터 빈칸 없이 채우는 트리라서, 포인터 없이 번호 계산만으로 부모·자식을 찾을 수 있습니다. i번의 부모는 (i−1)//2, 자식은 2i+1과 2i+2입니다.”
+[질문 대비] “힙에 무엇을 넣나요?” → “(만료 시각, 키) 튜플입니다. 파이썬 튜플은 첫 값부터 비교하므로 만료 시각이 작은 것이 자동으로 위로 올라옵니다.”
+
+[참고] 그림의 103, 105 같은 숫자는 설명용 만료 시각입니다. 실제 코드에서는 time.time() + seconds 값(초 단위 실수)이 들어갑니다. 메서드: push / pop / peek / size, 내부 _heapify_up / _heapify_down.</aside>
+</section>

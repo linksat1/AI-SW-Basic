@@ -1,0 +1,44 @@
+<section id="resize" style="gap:28px;">
+<div class="head">
+<p class="eyebrow">항목 2 · 해시맵 ③ 확장</p>
+<h2>로드 팩터: 서랍이 붐비면 서랍장을 2배로 늘린다</h2>
+</div>
+<div class="easy">
+<p class="pill">쉽게 말하면</p>
+<p class="say">서랍 하나에 키가 몰리면 줄이 길어져 찾기가 느려진다. 그래서 너무 붐비기 전에 <b>서랍 수를 2배로</b> 늘린다</p>
+</div>
+<div class="cols3" style="gap:20px;">
+<div class="tile"><p class="big b" style="font-size:48px;">6 ÷ 8 = 0.75</p><p class="t">0.75를 “넘지”는 않음 → 그대로</p></div>
+<div class="tile" style="border:3px solid var(--red);"><p class="big" style="font-size:48px;">7 ÷ 8 = 0.875</p><p class="t">넘었다! 서랍 8 → 16개</p></div>
+<div class="tile"><p class="big" style="font-size:48px;">13 ÷ 16 ≈ 0.81</p><p class="t">또 넘음 → 16 → 32개</p></div>
+</div>
+<div class="cols">
+<div class="steps">
+<div class="step"><p class="num">1</p><p class="tx">키를 넣을 때마다 <b>키 수 ÷ 서랍 수</b> 계산 (= 로드 팩터)</p></div>
+<div class="step"><p class="num">2</p><p class="tx">0.75를 넘으면 <b>2배 크기</b>의 빈 서랍장 준비</p></div>
+<div class="step"><p class="num">3</p><p class="tx">모든 키를 꺼내 <b>서랍 번호를 다시 계산</b>해서 새 서랍장에 넣기 (재해싱)</p></div>
+<div class="step"><p class="num">4</p><p class="tx">옛 서랍장은 버린다</p></div>
+</div>
+<div class="card hl">
+<p class="k">왜 번호를 다시 계산하나</p>
+<p class="tm">"name": 3373707 % 8&#160; = 3번<br>&#160;&#160;&#160;&#160;&#160;&#160;&#160; → 3373707 % 16 = 11번</p>
+<p class="t">서랍 번호 = 해시값 % 서랍 수. 나누는 수가 바뀌면 번호도 바뀐다. 덕분에 3번에 몰렸던 키들이 흩어져 줄이 짧아진다</p>
+</div>
+</div>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 항목 2</p><p class="pg"></p></div>
+<aside>[이 슬라이드가 설명하는 것] 서랍이 붐비면 서랍 수를 2배로 늘리는 ‘확장’을 어떤 순서로 하는지입니다. 평가 질문 “로드 팩터 0.75 초과 시 버킷 2배 확장을 어떤 절차로 수행하는가”에 대한 답입니다.
+
+[용어] 로드 팩터 = 저장된 키 수 ÷ 서랍(버킷) 수 = 서랍 하나에 평균 몇 개가 들어 있는지.
+
+[대본] “서랍 하나에 키가 많이 몰리면 줄이 길어져서 찾기가 느려집니다. 그래서 키를 넣을 때마다 ‘키 수 ÷ 서랍 수’, 즉 로드 팩터를 계산해서 0.75를 넘으면 서랍을 2배로 늘립니다. 서랍이 8개면 6개까지는 딱 0.75라서 그대로이고, 7개째에 0.875가 되어 16개로 늘어납니다.
+순서는 네 단계입니다. ① 로드 팩터 계산, ② 2배 크기의 빈 서랍장 준비, ③ 기존 키를 전부 꺼내 서랍 번호를 다시 계산해서 새 서랍장에 넣기, ④ 옛 서랍장 버리기.
+③번이 중요합니다. 서랍 번호는 ‘해시값을 서랍 수로 나눈 나머지’라서 서랍 수가 바뀌면 번호도 바뀝니다. name은 8로 나누면 3번이지만 16으로 나누면 11번입니다. 그래서 배열만 늘리면 키를 못 찾게 되고, 반드시 전부 다시 계산해서 넣어야 합니다. 이걸 재해싱이라고 합니다.”
+
+[질문 대비] “확장할 때 느리지 않나요?” → “확장 한 번은 키 전체를 옮기니 O(n)이지만, 서랍이 2배가 될 때만 일어나서 전체 삽입 횟수로 나누면 한 번당 평균 O(1)입니다. 이걸 상환(amortized) O(1)이라고 합니다.”
+
+[실제 코드 — hashmap.py]
+put() 끝부분: if self._size / self._capacity > 0.75: self._resize(self._capacity * 2)
+_resize(): old_buckets = self._buckets → self._capacity = new_capacity → self._buckets = [None] * new_capacity → self._size = 0 → 옛 체인의 모든 (key, value)를 self.put()으로 다시 넣음 (put이 새 서랍 수로 번호를 계산)
+
+근거: 제출/results/08_해시맵_확장_대량삽입.txt (20개 넣은 뒤 DBSIZE 20, 처음·마지막 키 모두 조회 성공)</aside>
+</section>

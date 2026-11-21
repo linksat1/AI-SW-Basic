@@ -1,0 +1,41 @@
+<section id="overview" style="gap:28px;">
+<div class="head">
+<p class="eyebrow">한눈에 보기</p>
+<h2>무엇을 만들었나: 명령어 10개 + 파일 6개</h2>
+</div>
+<div class="easy">
+<p class="pill">쉽게 말하면</p>
+<p class="say">Redis는 <b>이름표(키)에 값을 붙여 보관하는 아주 빠른 메모장</b>이다. 그걸 작게, 파이썬 기본 도구(dict 등) 없이 직접 만든 것이 Mini Redis</p>
+</div>
+<div class="cols-46">
+<div class="stack">
+<div class="card rise"><p class="k">STRING · 6개 — 저장 · 읽기 · 지우기</p><p class="tm">SET  GET  DEL  EXISTS  DBSIZE  KEYS</p></div>
+<div class="card rise d1"><p class="k">메모리 관리 · 2개 — 용량 제한, 넘치면 자동 정리</p><p class="tm">CONFIG SET maxmemory · INFO memory</p></div>
+<div class="card rise d2"><p class="k">TTL 관리 · 2개 — 몇 초 뒤 자동 삭제</p><p class="tm">EXPIRE  TTL</p></div>
+</div>
+<div class="stack">
+<table>
+<tr class="th"><th style="width:38%">파일</th><th>역할 (쉬운 말로)</th></tr>
+<tr><td class="mono">cli.py</td><td>입력 받기 → 명령 해석 → 결과 출력</td></tr>
+<tr class="zebra"><td class="mono">store.py</td><td>핵심 엔진: 저장 · LRU · TTL 규칙</td></tr>
+<tr><td class="mono">hashmap.py</td><td>해시맵 (이름 → 서랍 번호로 빠르게 찾기)</td></tr>
+<tr class="zebra"><td class="mono">linked_list.py</td><td>이중 연결 리스트 (앞뒤를 기억하는 줄)</td></tr>
+<tr><td class="mono">heap.py</td><td>최소 힙 (가장 빨리 만료될 키 찾기)</td></tr>
+<tr class="zebra"><td class="mono">__main__.py</td><td>실행 시작점: python3 -m mini_redis</td></tr>
+</table>
+<p class="pill light mono">실행: cd b3-1 → python3 -m mini_redis</p>
+</div>
+</div>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 개요</p><p class="pg"></p></div>
+<aside>[이 슬라이드가 설명하는 것] 무엇을 만들었는지 한눈에 보여주는 장입니다. 구현한 명령어 10개와 파일 6개의 역할을 소개합니다.
+
+[용어] Redis = 키(이름표)에 값을 붙여 메모리에 보관하는 아주 빠른 저장소. 캐시, 로그인 세션 저장 등에 널리 쓰입니다. 키 = 이름표(예: user:1), 값 = 내용(예: Alice).
+
+[대본] “Redis는 이름표에 값을 붙여 보관하는 아주 빠른 메모장 같은 프로그램입니다. 이번 과제에서는 그걸 작게, 파이썬의 dict, set, collections 없이 자료구조부터 직접 만들었습니다.
+구현한 명령어는 총 10개입니다. 저장·읽기·지우기를 하는 String 명령 6개(SET, GET, DEL, EXISTS, DBSIZE, KEYS), 용량을 제한하고 넘치면 자동으로 정리하는 메모리 관리 2개(CONFIG SET maxmemory, INFO memory), 몇 초 뒤 자동 삭제를 거는 TTL 관리 2개(EXPIRE, TTL)입니다.
+파일은 역할별로 나눴습니다. cli.py는 입력을 받아 해석하고 출력하는 ‘창구’, store.py는 저장 규칙을 담당하는 ‘엔진’입니다. 그리고 자료구조 세 개(hashmap, linked_list, heap)를 각각 독립된 파일로 분리했습니다. 과제 제약사항인 ‘자료구조는 독립 모듈로 분리’를 지킨 것입니다.”
+
+[명령어 한 줄 뜻] SET 저장 · GET 읽기 · DEL 지우기 · EXISTS 있는지 확인 · DBSIZE 키 개수 · KEYS 키 목록 · CONFIG SET maxmemory 용량 한도 정하기 · INFO memory 사용량 보기 · EXPIRE 수명 걸기 · TTL 남은 수명 보기
+
+[알아두기] 실행은 mini_redis 폴더의 ‘상위 폴더’(b3-1)에서 python3 -m mini_redis 로 합니다. 종료는 exit 또는 quit.</aside>
+</section>

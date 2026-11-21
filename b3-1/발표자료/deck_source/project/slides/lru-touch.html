@@ -1,0 +1,52 @@
+<section id="lru-touch" class="alt" style="gap:28px;">
+<div class="head">
+<p class="eyebrow">항목 3 · LRU ②</p>
+<h2>키를 쓰면 줄 맨 앞으로: 찾기 한 번 + 옮기기 한 번</h2>
+</div>
+<div class="easy">
+<p class="pill">쉽게 말하면</p>
+<p class="say">GET user:1이 성공하면 ① 주소록(해시맵)으로 user:1의 칸을 <b>바로 찾고</b> ② 그 칸을 줄 <b>맨 앞으로 옮긴다</b>. 줄을 처음부터 훑지 않으니 키가 아무리 많아도 빠르다</p>
+</div>
+<div class="stack" style="gap:14px;">
+<div class="row" style="gap:28px;">
+<p class="small" style="width:220px;">GET user:1 전</p>
+<div class="nodes"><div class="node"><p class="d">user:3</p></div><x-connector class="link" head="both"></x-connector><div class="node"><p class="d">user:2</p></div><x-connector class="link" head="both"></x-connector><div class="node hot"><p class="d">user:1</p></div></div>
+<p class="small muted">← 맨 뒤 = 다음에 지울 키</p>
+</div>
+<div class="row" style="gap:28px;">
+<p class="small" style="width:220px;">GET user:1 후</p>
+<div class="nodes"><div class="node hot"><p class="d">user:1</p></div><x-connector class="link" head="both"></x-connector><div class="node"><p class="d">user:3</p></div><x-connector class="link" head="both"></x-connector><div class="node"><p class="d">user:2</p></div></div>
+<p class="small muted">← 이제 user:2가 맨 뒤</p>
+</div>
+</div>
+<div class="cols-64">
+<div class="steps">
+<div class="step"><p class="num b">1</p><p class="tx"><b>찾기 (해시맵)</b> “user:1의 칸은 어디?” → 칸을 바로 받는다</p></div>
+<div class="step"><p class="num">2</p><p class="tx"><b>옮기기 (리스트)</b> 그 칸을 맨 앞으로. 앞뒤 연결만 바꾼다</p></div>
+<div class="step"><p class="num">+</p><p class="tx">처음 보는 키(새 SET)면 맨 앞에 새 칸을 만들고 주소록에 등록</p></div>
+</div>
+<div class="card hl"><p class="k">‘사용’으로 치는 것</p><p class="t">SET 성공, GET 성공만. EXISTS · TTL · EXPIRE는 순서를 바꾸지 않는다</p></div>
+</div>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 항목 3</p><p class="pg"></p></div>
+<aside>[이 슬라이드가 설명하는 것] 키를 사용할 때 LRU 순서를 O(1)로 갱신하는 원리입니다. 평가 질문 “O(1) LRU 달성 원리를 조회(해시) + 갱신(리스트 이동) 관점에서 설명할 수 있는가”에 대한 답입니다.
+
+[대본] “O(1) LRU는 두 단계로 설명할 수 있습니다. GET user:1이 성공했다고 하겠습니다.
+① 찾기: 해시맵(_lru_nodes)에 user:1을 물어보면, 리스트 안에서 user:1이 들어 있는 칸을 바로 돌려줍니다. 리스트를 처음부터 훑지 않으니 O(1)입니다.
+② 옮기기: 그 칸을 move_to_front로 맨 앞으로 옮깁니다. 칸을 이미 손에 쥐고 있으니 앞뒤 연결만 바꾸면 되고, 역시 O(1)입니다.
+그 결과 user:1이 맨 앞으로 가고, 가운데 있던 user:2가 맨 뒤, 즉 다음 삭제 후보가 됩니다.
+처음 저장되는 키라면 insert_front로 맨 앞에 새 칸을 만들고, 그 칸의 위치를 해시맵에 등록합니다.”
+
+[언제 호출되나] _touch_lru는 SET 성공, GET 성공 때만 호출합니다. EXISTS, TTL, EXPIRE는 ‘사용’으로 보지 않아 순서를 바꾸지 않습니다. 키를 지울 때는 _forget_lru로 리스트 칸과 주소록 기록을 함께 지웁니다.
+
+[카톡방 비유] 카톡방에 새 메시지가 오면 그 방이 목록 맨 위로 올라가는 것과 같습니다. 줄 전체를 다시 정렬하는 게 아니라 그 방 하나만 맨 위로 옮깁니다.
+
+[실제 코드 — store.py _touch_lru]
+if self._lru_nodes.contains(key):
+    node = self._lru_nodes.get(key)        # ① 찾기 O(1)
+    self._lru_list.move_to_front(node)     # ② 옮기기 O(1)
+else:
+    node = self._lru_list.insert_front(key)
+    self._lru_nodes.put(key, node)
+
+[질문 대비] “배열로 순서를 관리하면요?” → “user:1이 어디 있는지 찾는 데 O(n), 맨 앞으로 옮기려고 나머지를 한 칸씩 미는 데 또 O(n)이 걸립니다.”</aside>
+</section>

@@ -1,0 +1,21 @@
+<section id="d1" class="dark" style="justify-content:center;">
+<div class="row" style="gap:64px; align-items:center;">
+<p class="bignum">01</p>
+<div class="head">
+<p class="eyebrow">평가 항목 1</p>
+<h2>기능 동작 확인</h2>
+<p class="lead">설명보다 “보여주기”. 직접 입력해서 결과를 확인시킨다</p>
+</div>
+</div>
+<ul class="qlist">
+<li>SET · GET · DEL · EXISTS · DBSIZE · KEYS가 모두 정상 동작하는가</li>
+<li>maxmemory 초과 시 가장 오래 안 쓴 키가 자동 제거되는가</li>
+<li>INFO memory의 used_memory · maxmemory · evicted_keys가 규칙대로인가</li>
+<li>EXPIRE / TTL 규칙이 맞고, 만료된 키가 제거되는가</li>
+<li>잘못된 명령 · 인자 개수 · 정수 오류 · OOM이 표준 형식으로 나오는가</li>
+</ul>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 항목 1</p><p class="pg"></p></div>
+<aside>[이 항목의 성격] 항목 1은 말로 설명하는 게 아니라 터미널에서 직접 보여주는 항목입니다. 다음 4장의 슬라이드에 나온 명령어를 순서대로 입력하면 됩니다. 미리 터미널을 열어 python3 -m mini_redis 를 실행해 두세요.
+
+[근거 자료] 제출/results/ 폴더에 01~10번 실행 로그가 있으니, 시연이 꼬이면 해당 파일을 보여줘도 됩니다.</aside>
+</section>

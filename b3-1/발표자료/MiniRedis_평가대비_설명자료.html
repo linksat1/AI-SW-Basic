@@ -1,0 +1,983 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini Redis 평가 대비 설명 자료</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>:root {
+  --ink: #1C2230;
+  --paper: #F6F4EF;
+  --paper2: #ECE7DC;
+  --card: #FBFAF7;
+  --line: #D3CCBE;
+  --red: #C63D2B;
+  --blue: #2F5D9E;
+  --soft: #4A5262;
+  --code: #222A3A;
+  --codetx: #ECE6D8;
+  --cm: #A9B8CF;
+  --kw: #F2937A;
+  --dsoft: #C5CCD8;
+  --redfill: #F2CBC2;
+  --bluefill: #CCD9EC;
+  --sandfill: #DDD5C4;
+}
+
+body { font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', Arial, sans-serif; color: var(--ink); }
+
+section {
+  counter-increment: slide;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', Arial, sans-serif;
+  padding: 128px 128px 160px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+section.alt { background: var(--paper2); }
+section.dark { background: var(--ink); color: var(--paper); }
+section.accent { background: var(--red); color: var(--paper); }
+
+h1 { font-size: 96px; font-weight: 900; line-height: 1.15; margin: 0; }
+h2 { font-size: 56px; font-weight: 700; line-height: 1.2; margin: 0; color: var(--ink); }
+h3 { font-size: 34px; font-weight: 700; line-height: 1.3; margin: 0; color: var(--ink); }
+p { font-size: 28px; line-height: 1.55; margin: 0; }
+
+.dark h1, .dark h2, .dark h3 { color: var(--paper); }
+.accent h1, .accent h2, .accent h3 { color: var(--paper); }
+
+.head { display: flex; flex-direction: column; gap: 10px; }
+.eyebrow { font-size: 26px; font-weight: 700; color: var(--red); letter-spacing: 2px; }
+.dark .eyebrow { color: var(--kw); }
+.lead { font-size: 32px; color: var(--soft); }
+.dark .lead { color: var(--dsoft); }
+.muted { color: var(--soft); }
+.small { font-size: 24px; line-height: 1.5; }
+.red { color: var(--red); }
+.blue { color: var(--blue); }
+.mono { font-family: 'JetBrains Mono', Menlo, 'Apple SD Gothic Neo', monospace; }
+
+/* layout */
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.cols-64 { display: grid; grid-template-columns: 6fr 4fr; gap: 40px; }
+.cols-46 { display: grid; grid-template-columns: 4fr 6fr; gap: 40px; }
+.cols3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 28px; }
+.stack { display: flex; flex-direction: column; gap: 20px; }
+.row { display: flex; flex-direction: row; gap: 20px; align-items: center; }
+.grow { flex: 1; }
+
+/* cards */
+.card {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  padding: 28px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.card.hl { border: 3px solid var(--red); }
+.card.blueline { border: 3px solid var(--blue); }
+.card .k { font-size: 24px; font-weight: 700; color: var(--red); letter-spacing: 1px; }
+.card .kb { font-size: 24px; font-weight: 700; color: var(--blue); letter-spacing: 1px; }
+.card .t { font-size: 26px; line-height: 1.5; color: var(--soft); }
+.card .tm { font-size: 24px; line-height: 1.5; font-family: 'JetBrains Mono', Menlo, 'Apple SD Gothic Neo', monospace; color: var(--ink); }
+.dcard {
+  background: #283043;
+  border-radius: 16px;
+  padding: 24px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dcard .t { font-size: 26px; line-height: 1.5; color: var(--dsoft); }
+.dcard .q { font-size: 28px; font-weight: 700; color: var(--paper); }
+
+/* pills / tags */
+.pill {
+  font-size: 24px;
+  font-weight: 700;
+  padding: 8px 20px;
+  border-radius: 999px;
+  background: var(--red);
+  color: var(--paper);
+  align-self: flex-start;
+}
+.pill.ghost { background: transparent; border: 2px solid var(--dsoft); color: var(--paper); }
+.pill.blue { background: var(--blue); color: var(--paper); }
+.pill.light { background: var(--paper2); color: var(--ink); }
+
+/* code */
+.code {
+  background: var(--code);
+  color: var(--codetx);
+  font-family: 'JetBrains Mono', Menlo, 'Apple SD Gothic Neo', monospace;
+  font-size: 24px;
+  line-height: 1.55;
+  padding: 26px 32px;
+  border-radius: 16px;
+}
+.code .c { color: var(--cm); }
+.code .w { color: var(--kw); }
+
+/* numbered steps */
+.steps { display: flex; flex-direction: column; gap: 14px; }
+.step { display: flex; flex-direction: row; gap: 20px; align-items: flex-start; }
+.step .num {
+  width: 48px; height: 48px; flex-shrink: 0;
+  border-radius: 24px;
+  background: var(--red); color: var(--paper);
+  font-size: 24px; font-weight: 700; line-height: 48px; text-align: center;
+}
+.step .num.b { background: var(--blue); }
+.step .tx { font-size: 26px; line-height: 1.5; padding-top: 4px; }
+.step .tx.mono { font-family: 'JetBrains Mono', Menlo, 'Apple SD Gothic Neo', monospace; font-size: 24px; }
+
+/* tables */
+table { font-size: 26px; color: var(--ink); width: 100%; }
+table.mono { font-family: 'JetBrains Mono', Menlo, 'Apple SD Gothic Neo', monospace; font-size: 24px; }
+tr.th { background: var(--ink); color: var(--paper); }
+tr.zebra { background: var(--paper2); }
+tr.hlrow { background: var(--redfill); }
+
+/* linked-list nodes */
+.nodes { display: flex; flex-direction: row; align-items: center; gap: 0; }
+.node { display: flex; flex-direction: row; border: 3px solid var(--ink); border-radius: 12px; overflow: hidden; background: var(--card); }
+.node .f { font-family: 'JetBrains Mono', Menlo, 'Apple SD Gothic Neo', monospace; font-size: 24px; padding: 12px 16px; color: var(--soft); }
+.node .d { font-family: 'JetBrains Mono', Menlo, 'Apple SD Gothic Neo', monospace; font-size: 26px; font-weight: 600; padding: 12px 20px; background: var(--paper2); color: var(--ink); border-left: 2px solid var(--line); border-right: 2px solid var(--line); }
+.node.hot { border: 3px solid var(--red); }
+.node.hot .d { background: var(--redfill); }
+.node.gone { border: 3px dashed var(--soft); opacity: 0.55; }
+.link { width: 72px; height: 0; color: var(--ink); border-width: 3px; }
+.nlabel { font-size: 24px; font-weight: 700; color: var(--red); }
+.nlabel.b { color: var(--blue); }
+
+/* buckets */
+.bucket { display: flex; flex-direction: row; align-items: center; gap: 0; }
+.bidx {
+  width: 64px; flex-shrink: 0;
+  font-family: 'JetBrains Mono', Menlo, 'Apple SD Gothic Neo', monospace; font-size: 24px; font-weight: 600;
+  text-align: center; padding: 6px 0;
+  background: var(--ink); color: var(--paper); border-radius: 8px;
+}
+.bidx.hit { background: var(--red); }
+.entry {
+  font-family: 'JetBrains Mono', Menlo, 'Apple SD Gothic Neo', monospace; font-size: 24px;
+  padding: 6px 16px; border: 2px solid var(--ink); border-radius: 8px; background: var(--card);
+}
+.entry.hit { border: 2px solid var(--red); background: var(--redfill); }
+.none { font-family: 'JetBrains Mono', Menlo, 'Apple SD Gothic Neo', monospace; font-size: 24px; color: var(--soft); padding-left: 20px; }
+.tight .bidx, .tight .entry, .tight .none { line-height: 1.25; }
+.easy { display: flex; flex-direction: row; align-items: center; gap: 20px; background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 16px 24px; }
+.easy .pill { flex-shrink: 0; }
+.easy .say { font-size: 26px; line-height: 1.5; }
+.blink { width: 48px; height: 0; color: var(--ink); border-width: 2px; }
+
+/* memory bars */
+.bars { position: relative; display: flex; flex-direction: column; gap: 14px; width: 1664px; }
+.bar { display: flex; flex-direction: row; align-items: center; gap: 0; }
+.bar .lbl { width: 300px; flex-shrink: 0; font-size: 24px; font-family: 'JetBrains Mono', Menlo, 'Apple SD Gothic Neo', monospace; color: var(--ink); }
+.seg {
+  box-sizing: border-box; font-size: 24px; font-weight: 500; padding: 8px 12px;
+  border: 2px solid var(--ink); color: var(--ink); white-space: nowrap;
+}
+.seg.u1 { background: var(--redfill); }
+.seg.u2 { background: var(--bluefill); border-left: none; }
+.seg.u3 { background: var(--sandfill); border-left: none; }
+.seg.first { border-left: 2px solid var(--ink); }
+.seg.out { background: var(--paper); border: 2px dashed var(--red); color: var(--red); }
+.bar .sum { font-size: 24px; font-weight: 700; padding-left: 20px; white-space: nowrap; }
+.limit { position: absolute; left: 1500px; top: 0px; width: 0px; height: 338px; border-left: 4px dashed var(--red); }
+
+/* big number tiles */
+.tile { display: flex; flex-direction: column; gap: 4px; background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 22px 28px; }
+.tile .big { font-family: 'JetBrains Mono', Menlo, 'Apple SD Gothic Neo', monospace; font-size: 64px; font-weight: 600; line-height: 1.1; color: var(--red); }
+.tile .big.b { color: var(--blue); }
+.tile .t { font-size: 26px; color: var(--soft); line-height: 1.45; }
+
+/* heap tree */
+.tree { position: relative; width: 600px; height: 330px; }
+.hn {
+  position: absolute; box-sizing: border-box; width: 180px; height: 64px;
+  background: var(--card); border: 3px solid var(--ink); border-radius: 12px;
+  font-family: 'JetBrains Mono', Menlo, 'Apple SD Gothic Neo', monospace; font-size: 24px; font-weight: 600;
+  text-align: center; line-height: 58px; color: var(--ink);
+}
+.hn.root { border: 3px solid var(--red); background: var(--redfill); }
+.tline { color: var(--soft); border-width: 3px; }
+.arr { display: flex; flex-direction: row; gap: 0; }
+.arr .cell {
+  box-sizing: border-box; width: 128px; text-align: center;
+  font-family: 'JetBrains Mono', Menlo, 'Apple SD Gothic Neo', monospace; font-size: 24px;
+  padding: 8px 0; border: 2px solid var(--ink); background: var(--card);
+}
+.arr .cell.r { background: var(--redfill); }
+.arr .cell.nx { border-left: none; }
+
+/* flow boxes */
+.flow { display: flex; flex-direction: row; align-items: stretch; gap: 0; }
+.fbox { flex: 1; display: flex; flex-direction: column; gap: 6px; background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 20px 22px; }
+.fbox .k { font-size: 24px; font-weight: 700; color: var(--red); }
+.fbox .t { font-size: 24px; line-height: 1.45; color: var(--soft); }
+.farrow { width: 56px; flex-shrink: 0; align-self: center; height: 0; color: var(--soft); border-width: 3px; }
+
+/* divider slides */
+.bignum { font-family: 'JetBrains Mono', Menlo, 'Apple SD Gothic Neo', monospace; font-size: 200px; font-weight: 600; line-height: 1; color: var(--kw); }
+.qlist { font-size: 28px; line-height: 1.5; color: var(--dsoft); }
+.qlist li { margin-top: 10px; }
+
+/* footer */
+.foot { position: absolute; left: 128px; bottom: 64px; width: 1664px; display: flex; flex-direction: row; justify-content: space-between; }
+.foot .ft { font-size: 24px; color: var(--soft); }
+.foot .pg { font-size: 24px; color: var(--soft); }
+.foot .pg::after { content: counter(slide); }
+.dark .foot .ft, .dark .foot .pg { color: var(--dsoft); }
+.accent .foot .ft, .accent .foot .pg { color: var(--paper); }
+
+/* motion */
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0px); } }
+.rise { animation: rise 520ms ease-out both; }
+.d1 { animation-delay: 120ms; }
+.d2 { animation-delay: 240ms; }
+.d3 { animation-delay: 360ms; }
+.d4 { animation-delay: 480ms; }
+
+/* ---- 로컬 출력 전용 ---- */
+@page { size: 1920px 1080px; margin: 0; }
+html, body { margin: 0; padding: 0; }
+body { counter-reset: slide; background: #8A8F99; }
+section { width: 1920px; height: 1080px; box-sizing: border-box; position: relative; overflow: hidden;
+          break-after: page; page-break-after: always; }
+section aside { display: none; }
+* { animation: none !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+table { border-collapse: collapse; }
+th, td { text-align: left; padding: 0.35em 0.6em; border-bottom: 1px solid var(--line); vertical-align: top; }
+x-icon, x-shape { display: none; }
+@media screen {
+  body { padding: 24px 0; }
+  section { zoom: var(--fit, 0.5); margin: 0 auto 24px; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
+}
+@media print { body { background: none; } }
+</style>
+<script>
+function fit(){document.documentElement.style.setProperty('--fit', Math.min(1, (innerWidth - 48) / 1920));}
+addEventListener('resize', fit); fit();
+</script>
+</head><body>
+<section id="cover" class="dark" style="justify-content:center;">
+<div class="head">
+<p class="eyebrow">B3-1 · 자료구조와 알고리즘 · 평가 대비</p>
+<h1>Mini Redis<br>평가 대비 설명 자료</h1>
+</div>
+<p class="lead">해시맵 · 이중 연결 리스트 · 최소 힙을 밑바닥부터 직접 구현해 만든<br>CLI 기반 In-Memory Key-Value 저장소</p>
+<div class="row">
+<p class="pill">dict / set / collections 사용 0회</p>
+<p class="pill ghost">명령어 10개 구현</p>
+<p class="pill ghost">평가 항목 1–4 순서대로 구성</p>
+</div>
+<div class="foot"><p class="ft">Mini Redis 평가 대비</p><p class="pg"></p></div>
+
+</section>
+<section id="overview" style="gap:28px;">
+<div class="head">
+<p class="eyebrow">한눈에 보기</p>
+<h2>무엇을 만들었나: 명령어 10개 + 파일 6개</h2>
+</div>
+<div class="easy">
+<p class="pill">쉽게 말하면</p>
+<p class="say">Redis는 <b>이름표(키)에 값을 붙여 보관하는 아주 빠른 메모장</b>이다. 그걸 작게, 파이썬 기본 도구(dict 등) 없이 직접 만든 것이 Mini Redis</p>
+</div>
+<div class="cols-46">
+<div class="stack">
+<div class="card rise"><p class="k">STRING · 6개 — 저장 · 읽기 · 지우기</p><p class="tm">SET  GET  DEL  EXISTS  DBSIZE  KEYS</p></div>
+<div class="card rise d1"><p class="k">메모리 관리 · 2개 — 용량 제한, 넘치면 자동 정리</p><p class="tm">CONFIG SET maxmemory · INFO memory</p></div>
+<div class="card rise d2"><p class="k">TTL 관리 · 2개 — 몇 초 뒤 자동 삭제</p><p class="tm">EXPIRE  TTL</p></div>
+</div>
+<div class="stack">
+<table>
+<tr class="th"><th style="width:38%">파일</th><th>역할 (쉬운 말로)</th></tr>
+<tr><td class="mono">cli.py</td><td>입력 받기 → 명령 해석 → 결과 출력</td></tr>
+<tr class="zebra"><td class="mono">store.py</td><td>핵심 엔진: 저장 · LRU · TTL 규칙</td></tr>
+<tr><td class="mono">hashmap.py</td><td>해시맵 (이름 → 서랍 번호로 빠르게 찾기)</td></tr>
+<tr class="zebra"><td class="mono">linked_list.py</td><td>이중 연결 리스트 (앞뒤를 기억하는 줄)</td></tr>
+<tr><td class="mono">heap.py</td><td>최소 힙 (가장 빨리 만료될 키 찾기)</td></tr>
+<tr class="zebra"><td class="mono">__main__.py</td><td>실행 시작점: python3 -m mini_redis</td></tr>
+</table>
+<p class="pill light mono">실행: cd b3-1 → python3 -m mini_redis</p>
+</div>
+</div>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 개요</p><p class="pg"></p></div>
+
+</section>
+<section id="arch" class="alt" style="gap:28px;">
+<div class="head">
+<p class="eyebrow">전체 구조</p>
+<h2>store.py 안에는 자료구조 4개가 함께 일한다</h2>
+</div>
+<div class="easy">
+<p class="pill">쉽게 말하면</p>
+<p class="say">식당에 비유하면 cli.py는 <b>주문 받는 직원</b>, store.py는 <b>주방장</b>이다. 주방장은 도구 4개(창고 · 줄 · 주소록 · 알람)를 함께 쓴다</p>
+</div>
+<div class="flow">
+<div class="fbox"><p class="k">cli.py · 주문 받는 직원</p><p class="t">입력 해석 → OK / (nil) 같은 형식으로 출력</p></div>
+<svg style="flex-shrink:0;align-self:center;display:block;color:var(--soft)" width="56" height="16"><line x1="2" y1="8" x2="54" y2="8" stroke="currentColor" stroke-width="3"/><polygon points="54.0,8.0 40.0,15.0 40.0,1.0" fill="currentColor"/></svg>
+<div class="fbox"><p class="k">store.py · 주방장</p><p class="t">무엇을 저장하고 언제 지울지 규칙만 담당</p></div>
+<svg style="flex-shrink:0;align-self:center;display:block;color:var(--soft)" width="56" height="16"><line x1="2" y1="8" x2="54" y2="8" stroke="currentColor" stroke-width="3"/><polygon points="54.0,8.0 40.0,15.0 40.0,1.0" fill="currentColor"/></svg>
+<div class="fbox"><p class="k">주방 도구 3종</p><p class="t">hashmap · linked_list · heap</p></div>
+</div>
+<div class="cols" style="gap:24px;">
+<div class="card rise"><p class="k">창고 · _map (해시맵)</p><p class="tm">키 → 값 + 만료 시각</p></div>
+<div class="card rise d1"><p class="kb">사용 순서 줄 · _lru_list (리스트)</p><p class="tm">맨 앞 = 최근 사용 … 맨 뒤 = 지울 키</p></div>
+<div class="card rise d2"><p class="kb">주소록 · _lru_nodes (해시맵)</p><p class="tm">키 → 줄 안의 칸 위치</p></div>
+<div class="card rise d3"><p class="k">만료 알람 · _ttl_heap (힙)</p><p class="tm">가장 먼저 만료될 키가 맨 위</p></div>
+</div>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 개요</p><p class="pg"></p></div>
+
+</section>
+<section id="d1" class="dark" style="justify-content:center;">
+<div class="row" style="gap:64px; align-items:center;">
+<p class="bignum">01</p>
+<div class="head">
+<p class="eyebrow">평가 항목 1</p>
+<h2>기능 동작 확인</h2>
+<p class="lead">설명보다 “보여주기”. 직접 입력해서 결과를 확인시킨다</p>
+</div>
+</div>
+<ul class="qlist">
+<li>SET · GET · DEL · EXISTS · DBSIZE · KEYS가 모두 정상 동작하는가</li>
+<li>maxmemory 초과 시 가장 오래 안 쓴 키가 자동 제거되는가</li>
+<li>INFO memory의 used_memory · maxmemory · evicted_keys가 규칙대로인가</li>
+<li>EXPIRE / TTL 규칙이 맞고, 만료된 키가 제거되는가</li>
+<li>잘못된 명령 · 인자 개수 · 정수 오류 · OOM이 표준 형식으로 나오는가</li>
+</ul>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 항목 1</p><p class="pg"></p></div>
+
+</section>
+<section id="demo-string" style="gap:28px;">
+<div class="head">
+<p class="eyebrow">항목 1 · 시연 ① — 파란 줄은 터미널, 흰 줄은 Mini Redis 안</p>
+<h2>실행부터 String 명령 6개까지 순서대로 입력한다</h2>
+</div>
+<div class="easy">
+<p class="pill">쉽게 말하면</p>
+<p class="say">이름표(키)에 내용(값)을 붙여 보관한다. <b>SET = 적기 · GET = 읽기 · DEL = 지우기</b>, 나머지는 확인용</p>
+</div>
+<table class="mono">
+<tr class="th"><th style="width:36%">입력 (프롬프트 포함)</th><th style="width:20%">출력</th><th>여기서 짚을 점</th></tr>
+<tr style="background:var(--bluefill);"><td>% python3 -m mini_redis</td><td>mini-redis&gt;</td><td>b3-1 폴더에서 실행. 프롬프트가 바뀌면 Mini Redis 안</td></tr>
+<tr><td>mini-redis&gt; SET user:1 Alice</td><td>OK</td><td>user:1이라는 이름표에 Alice 저장</td></tr>
+<tr class="zebra"><td>mini-redis&gt; GET user:1</td><td>"Alice"</td><td>값을 읽으면 큰따옴표로 감싸서 보여줌</td></tr>
+<tr><td>mini-redis&gt; EXISTS user:1</td><td>(integer) 1</td><td>있는지 확인: 있으면 1, 없으면 0</td></tr>
+<tr class="zebra"><td>mini-redis&gt; DBSIZE</td><td>(integer) 1</td><td>저장된 키 개수</td></tr>
+<tr><td>mini-redis&gt; KEYS</td><td>1. "user:1"</td><td>키 목록. 없으면 (empty array)</td></tr>
+<tr class="zebra"><td>mini-redis&gt; DEL user:1</td><td>(integer) 1</td><td>지우기 성공은 1</td></tr>
+<tr><td>mini-redis&gt; GET user:1</td><td>(nil)</td><td>(nil) = 없음. 다시 DEL하면 0</td></tr>
+<tr style="background:var(--bluefill);"><td>mini-redis&gt; exit</td><td>%</td><td>터미널로 돌아옴 (quit도 가능)</td></tr>
+</table>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 항목 1</p><p class="pg"></p></div>
+
+</section>
+<section id="demo-lru" style="gap:28px;">
+<div class="head">
+<p class="eyebrow">항목 1 · 시연 ② — CONFIG SET maxmemory 30 후</p>
+<h2>숫자로 따라가는 LRU 자동 제거</h2>
+</div>
+<div class="easy">
+<p class="pill">쉽게 말하면</p>
+<p class="say">30바이트짜리 가방에 짐을 넣다가 넘치면 <b>가장 오래 안 쓴 짐부터</b> 뺀다. 짐 무게 = 키 바이트 수 + 값 바이트 수</p>
+</div>
+<div class="bars">
+<div class="bar"><p class="lbl">① SET user:1<br>합계 11B</p><p class="seg u1 first" style="width:440px">user:1 · 11B</p></div>
+<div class="bar"><p class="lbl">② SET user:2<br>합계 20B</p><p class="seg u1 first" style="width:440px">user:1 · 11B</p><p class="seg u2" style="width:360px">user:2 · 9B</p></div>
+<div class="bar"><p class="lbl red">③ SET user:3<br>합계 33B &gt; 30</p><p class="seg u1 first" style="width:440px">user:1 · 11B</p><p class="seg u2" style="width:360px">user:2 · 9B</p><p class="seg u3" style="width:520px">user:3 · 13B</p></div>
+<div class="bar"><p class="lbl">④ 맨 뒤 제거<br>합계 22B</p><p class="seg out" style="width:440px">user:1 제거됨</p><p class="seg u2 first" style="width:360px">user:2 · 9B</p><p class="seg u3" style="width:520px">user:3 · 13B</p></div>
+<div class="limit"></div>
+</div>
+<div class="row">
+<p class="pill light mono">INFO memory → used_memory:22 · maxmemory:30 · evicted_keys:1</p>
+<p class="pill light mono">"user:1"(6B) + "Alice"(5B) = 11B</p>
+<p class="small muted">빨간 점선 = 한도 30B</p>
+</div>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 항목 1</p><p class="pg"></p></div>
+
+</section>
+<section id="demo-ttl" class="alt">
+<div class="head">
+<p class="eyebrow">항목 1 · 시연 ③</p>
+<h2>EXPIRE / TTL: 숫자 3개의 뜻만 기억하면 된다</h2>
+</div>
+<div class="row" style="gap:20px; background:var(--card); border:2px solid var(--line); border-radius:16px; padding:16px 24px;">
+<p class="pill" style="flex-shrink:0;">TTL이란?</p>
+<p style="font-size:26px; line-height:1.5;"><b>Time To Live = 키의 남은 수명.</b> EXPIRE로 “N초 뒤 자동 삭제”를 걸고, TTL로 남은 초를 확인한다</p>
+</div>
+<div class="cols-46">
+<p class="code">mini-redis&gt; SET user:2 Bob<br>OK<br>mini-redis&gt; EXPIRE user:2 3<br>(integer) 1<br>mini-redis&gt; TTL user:2<br>(integer) 2 <span class="c"># 2.99초 → 정수로 버림</span><br><span class="c"># … 3초 기다린다 …</span><br>mini-redis&gt; GET user:2<br>(nil)<br>mini-redis&gt; TTL user:2<br>(integer) -2</p>
+<div class="stack">
+<div class="cols3" style="gap:20px;">
+<div class="tile"><p class="big">-2</p><p class="t">키가 없음<br>(만료돼서 삭제됨 포함)</p></div>
+<div class="tile"><p class="big b">-1</p><p class="t">키는 있는데<br>만료 시간이 없음</p></div>
+<div class="tile"><p class="big">N</p><p class="t">만료까지<br>남은 초</p></div>
+</div>
+<div class="card">
+<p class="k">과제가 명시한 엣지 케이스</p>
+<ul style="font-size:26px; line-height:1.5; margin:0; padding-left:32px; color:var(--ink);">
+<li>SET으로 덮어쓰면 기존 TTL은 초기화 → TTL은 -1</li>
+<li>없는 키에 EXPIRE → (integer) 0</li>
+<li>EXPIRE 0 이하 → 즉시 삭제하고 (integer) 1</li>
+<li>만료된 키 GET → 먼저 삭제 후 (nil), LRU 갱신 안 함</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 항목 1</p><p class="pg"></p></div>
+
+</section>
+<section id="demo-err" style="gap:28px;">
+<div class="head">
+<p class="eyebrow">항목 1 · 시연 ④</p>
+<h2>에러 4종은 과제 표준 문구와 글자 하나까지 같다</h2>
+</div>
+<div class="easy">
+<p class="pill">쉽게 말하면</p>
+<p class="say">잘못 입력해도 프로그램이 멈추지 않고, <b>정해진 형식의 안내 문구</b>로 무엇이 틀렸는지 알려 준다</p>
+</div>
+<table>
+<tr class="th"><th style="width:20%">상황</th><th style="width:28%">입력 예시</th><th>출력</th></tr>
+<tr><td>없는 명령</td><td>HELLO</td><td>(error) ERR unknown command 'HELLO'</td></tr>
+<tr class="zebra"><td>인자 개수 오류</td><td>GET</td><td>(error) ERR wrong number of arguments for 'GET' command</td></tr>
+<tr><td>숫자 자리에 글자</td><td>CONFIG SET maxmemory abc</td><td>(error) ERR value is not an integer or out of range</td></tr>
+<tr class="zebra"><td>메모리 초과<br>OOM = Out Of Memory</td><td>maxmemory 5에서<br>SET user:9 Alice</td><td>(error) OOM command not allowed when used_memory &gt; 'maxmemory'</td></tr>
+</table>
+<div class="cols3">
+<div class="card"><p class="k">어디서 처리?</p><p class="t">cli.py의 err_ 함수 4개</p></div>
+<div class="card"><p class="k">OOM은 언제?</p><p class="t">키+값 하나가 한도보다 클 때</p></div>
+<div class="card"><p class="k">프로그램이 죽지 않는다</p><p class="t">따옴표 짝이 틀려도 안내만</p></div>
+</div>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 항목 1</p><p class="pg"></p></div>
+
+</section>
+<section id="d2" class="dark" style="justify-content:center;">
+<div class="row" style="gap:64px; align-items:center;">
+<p class="bignum">02</p>
+<div class="head">
+<p class="eyebrow">평가 항목 2</p>
+<h2>기본 자료구조 구현 설명</h2>
+<p class="lead">이중 연결 리스트와 해시맵을 “코드 기준으로” 설명한다</p>
+</div>
+</div>
+<ul class="qlist">
+<li>노드 구조 prev · next · data와 핵심 메서드가 어떻게 O(1)인가</li>
+<li>직접 설계한 해시 함수가 어떤 입력을 받아 어떤 과정으로 인덱스를 만드는가</li>
+<li>충돌 해결을 체이닝으로 어떻게 구현했나 (버킷 내부 구조 선택 이유 포함)</li>
+<li>로드 팩터 0.75 초과 시 버킷 2배 확장을 어떤 절차로 하는가</li>
+</ul>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 항목 2</p><p class="pg"></p></div>
+
+</section>
+<section id="dll-node">
+<div class="head">
+<p class="eyebrow">항목 2 · 이중 연결 리스트 ①</p>
+<h2>이중 연결 리스트: 각 칸이 “앞 칸과 뒤 칸”을 기억하는 줄</h2>
+</div>
+<div class="row" style="gap:20px; background:var(--card); border:2px solid var(--line); border-radius:16px; padding:16px 24px;">
+<p class="pill" style="flex-shrink:0;">쉽게 말하면</p>
+<p style="font-size:26px; line-height:1.5;">놀이공원 줄에서 각자 <b>바로 앞 사람과 바로 뒤 사람만</b> 알고 있는 것과 같다. 그래서 중간의 한 사람이 빠져도 앞뒤 사람끼리만 서로 이어 주면 된다</p>
+</div>
+<div class="stack" style="gap:12px;">
+<div class="row" style="justify-content:space-between; width:1200px;">
+<p class="nlabel">head = 줄의 맨 앞 (가장 최근에 쓴 키)</p>
+<p class="nlabel b">tail = 줄의 맨 뒤 (가장 오래 안 쓴 키)</p>
+</div>
+<div class="nodes">
+<div class="node hot"><p class="f">None</p><p class="d">"user:3"</p><p class="f">next</p></div>
+<svg style="flex-shrink:0;align-self:center;display:block;color:var(--ink)" width="72" height="16"><line x1="2" y1="8" x2="70" y2="8" stroke="currentColor" stroke-width="3"/><polygon points="70.0,8.0 56.0,15.0 56.0,1.0" fill="currentColor"/><polygon points="2.0,8.0 16.0,1.0 16.0,15.0" fill="currentColor"/></svg>
+<div class="node"><p class="f">prev</p><p class="d">"user:2"</p><p class="f">next</p></div>
+<svg style="flex-shrink:0;align-self:center;display:block;color:var(--ink)" width="72" height="16"><line x1="2" y1="8" x2="70" y2="8" stroke="currentColor" stroke-width="3"/><polygon points="70.0,8.0 56.0,15.0 56.0,1.0" fill="currentColor"/><polygon points="2.0,8.0 16.0,1.0 16.0,15.0" fill="currentColor"/></svg>
+<div class="node"><p class="f">prev</p><p class="d">"user:1"</p><p class="f">None</p></div>
+</div>
+<p class="small"><b>그림 읽는 법</b> · 상자 하나 = 노드(칸) 1개 · <b>prev</b> = 앞 칸을 가리킴 · <b>data</b> = 저장한 값 · <b>next</b> = 뒤 칸을 가리킴 · <b>None</b> = 더 없음(줄의 끝) · ⟷ = 서로 가리킴</p>
+</div>
+<div class="cols3" style="gap:24px;">
+<div class="card"><p class="k">Mini Redis 어디에 쓰나</p><p class="t">① LRU 사용 순서 줄: 쓸 때마다 맨 앞으로, 맨 뒤(tail)가 지울 대상<br>② 해시맵에서 같은 서랍에 몰린 키들을 매다는 줄</p></div>
+<div class="card hl"><p class="k">왜 “이중”(앞뒤 둘 다)인가</p><p class="t">뒤만 알면 중간 칸을 뺄 때 앞 칸을 찾으러 처음부터 다시 걸어야 한다. 앞뒤를 다 알면 바로 뺀다 → 줄 길이와 상관없이 같은 시간, O(1)</p></div>
+<div class="card"><p class="k">코드로는 필드 3개</p><p class="tm">class Node:<br>&#160;&#160;prev = None <span class="muted"># 앞 칸</span><br>&#160;&#160;next = None <span class="muted"># 뒤 칸</span><br>&#160;&#160;data = 값&#160;&#160;&#160; <span class="muted"># 실제 값</span></p></div>
+</div>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 항목 2</p><p class="pg"></p></div>
+
+</section>
+<section id="dll-ops" class="alt">
+<div class="head">
+<p class="eyebrow">항목 2 · 이중 연결 리스트 ②</p>
+<h2>빼기 · 넣기 · 옮기기 = 연결(화살표)만 바꾸면 끝</h2>
+</div>
+<div class="row" style="gap:20px; background:var(--card); border:2px solid var(--line); border-radius:16px; padding:16px 24px;">
+<p class="pill" style="flex-shrink:0;">쉽게 말하면</p>
+<p style="font-size:26px; line-height:1.5;">줄에서 B가 빠지면 <b>A와 C가 서로 손만 잡으면</b> 된다. 뒷사람들이 한 칸씩 움직일 필요가 없어서, 줄이 10명이든 10만 명이든 걸리는 시간이 같다 = <b>O(1)</b></p>
+</div>
+<div class="cols-46">
+<div class="stack" style="gap:16px;">
+<div class="row" style="gap:24px;">
+<p class="small" style="width:120px;">빼기 전</p>
+<div class="nodes"><div class="node"><p class="d">A</p></div><svg style="flex-shrink:0;align-self:center;display:block;color:var(--ink)" width="72" height="16"><line x1="2" y1="8" x2="70" y2="8" stroke="currentColor" stroke-width="3"/><polygon points="70.0,8.0 56.0,15.0 56.0,1.0" fill="currentColor"/><polygon points="2.0,8.0 16.0,1.0 16.0,15.0" fill="currentColor"/></svg><div class="node hot"><p class="d">B</p></div><svg style="flex-shrink:0;align-self:center;display:block;color:var(--ink)" width="72" height="16"><line x1="2" y1="8" x2="70" y2="8" stroke="currentColor" stroke-width="3"/><polygon points="70.0,8.0 56.0,15.0 56.0,1.0" fill="currentColor"/><polygon points="2.0,8.0 16.0,1.0 16.0,15.0" fill="currentColor"/></svg><div class="node"><p class="d">C</p></div></div>
+</div>
+<div class="row" style="gap:24px;">
+<p class="small" style="width:120px;">뺀 후</p>
+<div class="nodes"><div class="node"><p class="d">A</p></div><svg style="flex-shrink:0;align-self:center;display:block;color:var(--ink)" width="200" height="16"><line x1="2" y1="8" x2="198" y2="8" stroke="currentColor" stroke-width="3"/><polygon points="198.0,8.0 184.0,15.0 184.0,1.0" fill="currentColor"/><polygon points="2.0,8.0 16.0,1.0 16.0,15.0" fill="currentColor"/></svg><div class="node"><p class="d">C</p></div></div>
+<div class="node gone"><p class="d">B</p></div>
+</div>
+<div class="steps" style="gap:10px;">
+<div class="step"><p class="num">1</p><p class="tx mono">A.next = C <span class="muted">(A의 뒤를 C로)</span></p></div>
+<div class="step"><p class="num">2</p><p class="tx mono">C.prev = A <span class="muted">(C의 앞을 A로)</span></p></div>
+</div>
+<p class="small muted">B가 맨 앞이나 맨 뒤였다면 head나 tail 표시만 옮긴다</p>
+</div>
+<div class="stack" style="gap:14px;">
+<table style="font-size:24px;">
+<tr class="th"><th style="width:30%">메서드</th><th style="width:34%">줄 서기로 말하면</th><th>Mini Redis에서 언제</th></tr>
+<tr><td>insert_front</td><td>맨 앞에 새로 세우기</td><td>새 키를 SET할 때 (LRU 줄)</td></tr>
+<tr class="zebra"><td>insert_back</td><td>맨 뒤에 새로 세우기</td><td>해시맵 서랍에 키 추가</td></tr>
+<tr class="hlrow"><td>remove_node</td><td>중간의 아무나 빼기</td><td>DEL · 만료 · 메모리 초과 제거</td></tr>
+<tr class="hlrow"><td>move_to_front</td><td>그 사람을 맨 앞으로</td><td>GET · SET 성공 (“방금 씀”)</td></tr>
+<tr><td>remove_front</td><td>맨 앞 사람 빼기</td><td rowspan="1">과제 요구로 구현</td></tr>
+<tr class="zebra"><td>remove_back</td><td>맨 뒤 사람 빼기</td><td>(remove_node 재사용)</td></tr>
+</table>
+<p class="small muted">move_to_front는 새 칸을 만들지 않고 <b>같은 칸을 옮긴다</b> → 해시맵이 기억해 둔 위치가 계속 맞다</p>
+</div>
+</div>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 항목 2</p><p class="pg"></p></div>
+
+</section>
+<section id="hash-fn">
+<div class="head">
+<p class="eyebrow">항목 2 · 해시맵 ① 해시 함수</p>
+<h2>해시 함수: 키 이름을 “서랍 번호”로 바꾸는 계산</h2>
+</div>
+<div class="row" style="gap:20px; background:var(--card); border:2px solid var(--line); border-radius:16px; padding:16px 24px;">
+<p class="pill" style="flex-shrink:0;">쉽게 말하면</p>
+<p style="font-size:26px; line-height:1.5;">서랍이 8개 있을 때, 키 이름을 정해진 계산으로 숫자로 바꾸고 <b>8로 나눈 나머지 번호의 서랍</b>에 넣는다. 같은 이름은 언제나 같은 서랍 → 찾을 때도 그 서랍 하나만 열면 된다</p>
+</div>
+<div class="cols">
+<div class="stack" style="gap:16px;">
+<div class="steps" style="gap:14px;">
+<div class="step"><p class="num">1</p><p class="tx"><b>글자를 숫자로</b> ord(): 'a' → 97, 'b' → 98<br><span class="muted">컴퓨터가 글자마다 정해 둔 번호</span></p></div>
+<div class="step"><p class="num">2</p><p class="tx"><b>글자 번호들을 숫자 하나로 합치기</b><br>h = 0에서 시작, 글자마다 h = h × 31 + 글자 번호<br><span class="muted">'a': 0×31+97 = 97 → 'b': 97×31+98 = <b>3105</b></span></p></div>
+<div class="step"><p class="num">3</p><p class="tx"><b>서랍 수로 나눈 나머지</b> 3105 % 8 = <b>1번 서랍</b> (항상 0~7)</p></div>
+</div>
+<p class="code" style="font-size:24px;"><span class="w">for</span> ch <span class="w">in</span> key:<br>&#160;&#160;&#160;&#160;h = (h * 31 + ord(ch)) &amp; 0xFFFFFFFF<br>index = h % self._capacity <span class="c"># 서랍 번호</span></p>
+</div>
+<div class="stack" style="gap:16px;">
+<div class="card hl"><p class="k">글자 순서가 바뀌면 다른 서랍</p><p class="tm">"ab" → 3105 → 3105 % 8 = 1번<br>"ba" → 3135 → 3135 % 8 = 7번</p></div>
+<div class="card"><p class="k">코드 속 두 숫자의 뜻</p><p class="t"><b>× 31</b> 앞 글자일수록 영향이 커져 글자 순서까지 반영. 홀수 · 소수라 고르게 퍼짐<br><b>&amp; 0xFFFFFFFF</b> 숫자가 끝없이 커지지 않게 32비트로 자름</p></div>
+</div>
+</div>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 항목 2</p><p class="pg"></p></div>
+
+</section>
+<section id="chaining" class="alt" style="gap:28px;">
+<div class="head">
+<p class="eyebrow">항목 2 · 해시맵 ② 충돌 해결</p>
+<h2>충돌과 체이닝: 같은 서랍에 오면 줄줄이 매단다</h2>
+</div>
+<div class="easy">
+<p class="pill">쉽게 말하면</p>
+<p class="say">서랍은 8개뿐인데 키는 계속 늘어나니, 서로 다른 키가 <b>같은 서랍 번호</b>를 받는 일(충돌)이 반드시 생긴다. 그때 서랍 안에 줄을 하나 두고 <b>차례로 매달아</b> 둔다</p>
+</div>
+<div class="cols-46">
+<div class="stack tight" style="gap:8px;">
+<p class="small muted">실제 코드로 계산한 결과 · 서랍 8개</p>
+<div class="bucket"><p class="bidx">0</p><p class="none">None (비어 있음)</p></div>
+<div class="bucket"><p class="bidx">1</p><svg style="flex-shrink:0;align-self:center;display:block;color:var(--ink)" width="48" height="16"><line x1="2" y1="8" x2="46" y2="8" stroke="currentColor" stroke-width="3"/><polygon points="46.0,8.0 32.0,15.0 32.0,1.0" fill="currentColor"/></svg><p class="entry">"ab"</p></div>
+<div class="bucket"><p class="bidx">2</p><svg style="flex-shrink:0;align-self:center;display:block;color:var(--ink)" width="48" height="16"><line x1="2" y1="8" x2="46" y2="8" stroke="currentColor" stroke-width="3"/><polygon points="46.0,8.0 32.0,15.0 32.0,1.0" fill="currentColor"/></svg><p class="entry">"user:1"</p></div>
+<div class="bucket"><p class="bidx hit">3</p><svg style="flex-shrink:0;align-self:center;display:block;color:var(--ink)" width="48" height="16"><line x1="2" y1="8" x2="46" y2="8" stroke="currentColor" stroke-width="3"/><polygon points="46.0,8.0 32.0,15.0 32.0,1.0" fill="currentColor"/></svg><p class="entry hit">"user:2"</p><svg style="flex-shrink:0;align-self:center;display:block;color:var(--ink)" width="48" height="16"><line x1="2" y1="8" x2="46" y2="8" stroke="currentColor" stroke-width="3"/><polygon points="46.0,8.0 32.0,15.0 32.0,1.0" fill="currentColor"/><polygon points="2.0,8.0 16.0,1.0 16.0,15.0" fill="currentColor"/></svg><p class="entry hit">"name"</p><svg style="flex-shrink:0;align-self:center;display:block;color:var(--ink)" width="48" height="16"><line x1="2" y1="8" x2="46" y2="8" stroke="currentColor" stroke-width="3"/><polygon points="46.0,8.0 32.0,15.0 32.0,1.0" fill="currentColor"/><polygon points="2.0,8.0 16.0,1.0 16.0,15.0" fill="currentColor"/></svg><p class="entry hit">"city"</p></div>
+<div class="bucket"><p class="bidx">4</p><svg style="flex-shrink:0;align-self:center;display:block;color:var(--ink)" width="48" height="16"><line x1="2" y1="8" x2="46" y2="8" stroke="currentColor" stroke-width="3"/><polygon points="46.0,8.0 32.0,15.0 32.0,1.0" fill="currentColor"/></svg><p class="entry">"user:3"</p></div>
+<div class="bucket"><p class="bidx">5</p><p class="none">None</p></div>
+<div class="bucket"><p class="bidx">6</p><p class="none">None</p></div>
+<div class="bucket"><p class="bidx">7</p><svg style="flex-shrink:0;align-self:center;display:block;color:var(--ink)" width="48" height="16"><line x1="2" y1="8" x2="46" y2="8" stroke="currentColor" stroke-width="3"/><polygon points="46.0,8.0 32.0,15.0 32.0,1.0" fill="currentColor"/></svg><p class="entry">"age"</p></div>
+<p class="small muted">빨간 줄 = 충돌(세 키 모두 3번) → 해결: 3번 서랍 안에 줄로 이어 셋 다 보관</p>
+</div>
+<div class="stack" style="gap:20px;">
+<p class="small muted">"user:2"를 찾는 법 (_find_node)</p>
+<div class="steps">
+<div class="step"><p class="num">1</p><p class="tx"><b>서랍 번호 계산</b> "user:2" → 3번 서랍</p></div>
+<div class="step"><p class="num">2</p><p class="tx"><b>그 서랍의 줄만</b> 앞에서부터 이름을 하나씩 비교<br><span class="muted">user:2 → name → city</span></p></div>
+<div class="step"><p class="num">3</p><p class="tx"><b>같은 이름을 찾으면</b> 그 값을 돌려준다. 끝까지 없으면 “없는 키”</p></div>
+</div>
+<div class="card hl"><p class="k">서랍 안의 줄 = 10페이지의 이중 연결 리스트</p><p class="t">새로 만들지 않고 재사용(과제 권장). 찾은 칸을 바로 뺄 수 있다. 빈 서랍은 None으로 두고 처음 쓸 때 줄을 만든다</p></div>
+</div>
+</div>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 항목 2</p><p class="pg"></p></div>
+
+</section>
+<section id="resize" style="gap:28px;">
+<div class="head">
+<p class="eyebrow">항목 2 · 해시맵 ③ 확장</p>
+<h2>로드 팩터: 서랍이 붐비면 서랍장을 2배로 늘린다</h2>
+</div>
+<div class="easy">
+<p class="pill">쉽게 말하면</p>
+<p class="say">서랍 하나에 키가 몰리면 줄이 길어져 찾기가 느려진다. 그래서 너무 붐비기 전에 <b>서랍 수를 2배로</b> 늘린다</p>
+</div>
+<div class="cols3" style="gap:20px;">
+<div class="tile"><p class="big b" style="font-size:48px;">6 ÷ 8 = 0.75</p><p class="t">0.75를 “넘지”는 않음 → 그대로</p></div>
+<div class="tile" style="border:3px solid var(--red);"><p class="big" style="font-size:48px;">7 ÷ 8 = 0.875</p><p class="t">넘었다! 서랍 8 → 16개</p></div>
+<div class="tile"><p class="big" style="font-size:48px;">13 ÷ 16 ≈ 0.81</p><p class="t">또 넘음 → 16 → 32개</p></div>
+</div>
+<div class="cols">
+<div class="steps">
+<div class="step"><p class="num">1</p><p class="tx">키를 넣을 때마다 <b>키 수 ÷ 서랍 수</b> 계산 (= 로드 팩터)</p></div>
+<div class="step"><p class="num">2</p><p class="tx">0.75를 넘으면 <b>2배 크기</b>의 빈 서랍장 준비</p></div>
+<div class="step"><p class="num">3</p><p class="tx">모든 키를 꺼내 <b>서랍 번호를 다시 계산</b>해서 새 서랍장에 넣기 (재해싱)</p></div>
+<div class="step"><p class="num">4</p><p class="tx">옛 서랍장은 버린다</p></div>
+</div>
+<div class="card hl">
+<p class="k">왜 번호를 다시 계산하나</p>
+<p class="tm">"name": 3373707 % 8&#160; = 3번<br>&#160;&#160;&#160;&#160;&#160;&#160;&#160; → 3373707 % 16 = 11번</p>
+<p class="t">서랍 번호 = 해시값 % 서랍 수. 나누는 수가 바뀌면 번호도 바뀐다. 덕분에 3번에 몰렸던 키들이 흩어져 줄이 짧아진다</p>
+</div>
+</div>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 항목 2</p><p class="pg"></p></div>
+
+</section>
+<section id="d3" class="dark" style="justify-content:center;">
+<div class="row" style="gap:64px; align-items:center;">
+<p class="bignum">03</p>
+<div class="head">
+<p class="eyebrow">평가 항목 3</p>
+<h2>LRU · TTL · 메모리 관리 흐름</h2>
+<p class="lead">자료구조 여러 개가 “함께” 움직이는 순서를 설명한다</p>
+</div>
+</div>
+<ul class="qlist">
+<li>해시맵 + 이중 연결 리스트가 각각 무슨 역할이고, 왜 둘 다 필요한가</li>
+<li>O(1) LRU = 조회(해시맵) + 갱신(리스트 이동)</li>
+<li>TTL에 힙을 쓴 이유: 가장 빠른 만료를 바로 찾는다</li>
+<li>메모리 초과 시 eviction 흐름 (used_memory 갱신 · LRU 제거 · evicted_keys 증가)</li>
+<li>GET 전체 흐름: TTL 확인 → 삭제 여부 → 값 반환 → LRU 갱신 조건</li>
+</ul>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 항목 3</p><p class="pg"></p></div>
+
+</section>
+<section id="lru-why" style="gap:28px;">
+<div class="head">
+<p class="eyebrow">항목 3 · LRU ①</p>
+<h2>LRU: 해시맵(주소록)과 리스트(줄)가 함께 일한다</h2>
+</div>
+<div class="easy">
+<p class="pill">쉽게 말하면</p>
+<p class="say"><b>LRU = Least Recently Used</b>, 가장 오래 안 쓴 것부터 지우기. 카톡 채팅 목록처럼 <b>대화한 방은 맨 위로</b>, 조용한 방은 맨 아래로 간다. 정리할 땐 맨 아래부터</p>
+</div>
+<div style="position:relative; width:1664px; height:190px;">
+<p class="hn" style="left:100px; top:0px; width:260px;">"user:1" →</p>
+<p class="hn" style="left:420px; top:0px; width:260px;">"user:2" →</p>
+<p class="hn" style="left:740px; top:0px; width:260px;">"user:3" →</p>
+<svg style="position:absolute;left:0;top:0;overflow:visible;color:var(--soft)" width="1" height="1"><line x1="230.0" y1="64.0" x2="870.0" y2="126.0" stroke="currentColor" stroke-width="3"/><polygon points="870.0,126.0 855.4,131.6 856.7,117.7" fill="currentColor"/></svg>
+<svg style="position:absolute;left:0;top:0;overflow:visible;color:var(--soft)" width="1" height="1"><line x1="550.0" y1="64.0" x2="550.0" y2="126.0" stroke="currentColor" stroke-width="3"/><polygon points="550.0,126.0 543.0,112.0 557.0,112.0" fill="currentColor"/></svg>
+<svg style="position:absolute;left:0;top:0;overflow:visible;color:var(--soft)" width="1" height="1"><line x1="870.0" y1="64.0" x2="230.0" y2="126.0" stroke="currentColor" stroke-width="3"/><polygon points="230.0,126.0 243.3,117.7 244.6,131.6" fill="currentColor"/></svg>
+<p class="hn root" style="left:100px; top:126px; width:260px;">user:3</p>
+<p class="hn" style="left:420px; top:126px; width:260px;">user:2</p>
+<p class="hn" style="left:740px; top:126px; width:260px;">user:1</p>
+<svg style="position:absolute;left:0;top:0;overflow:visible;color:var(--soft)" width="1" height="1"><line x1="360.0" y1="158.0" x2="420.0" y2="158.0" stroke="currentColor" stroke-width="3"/><polygon points="420.0,158.0 406.0,165.0 406.0,151.0" fill="currentColor"/><polygon points="360.0,158.0 374.0,151.0 374.0,165.0" fill="currentColor"/></svg>
+<svg style="position:absolute;left:0;top:0;overflow:visible;color:var(--soft)" width="1" height="1"><line x1="680.0" y1="158.0" x2="740.0" y2="158.0" stroke="currentColor" stroke-width="3"/><polygon points="740.0,158.0 726.0,165.0 726.0,151.0" fill="currentColor"/><polygon points="680.0,158.0 694.0,151.0 694.0,165.0" fill="currentColor"/></svg>
+<p class="small" style="position:absolute; left:1060px; top:8px; width:604px;"><b class="blue">주소록 = 해시맵</b> 키 → 줄 안의 칸 위치</p>
+<p class="small" style="position:absolute; left:1060px; top:134px; width:604px;"><b class="red">줄 = 리스트</b> 맨 앞 = 최근 · 맨 뒤 = 지울 키</p>
+</div>
+<table style="font-size:24px;">
+<tr class="th"><th style="width:24%">이것만 있으면</th><th style="width:34%">할 수 있는 것</th><th>못 하는 것</th></tr>
+<tr><td>리스트(줄)만</td><td>누가 가장 오래됐는지 앎 (맨 뒤)</td><td>user:1이 어디 있는지 처음부터 하나씩 찾아야 함 → 느림</td></tr>
+<tr class="zebra"><td>해시맵(주소록)만</td><td>키로 바로 찾음</td><td>누가 가장 오래됐는지 순서를 모름</td></tr>
+<tr class="hlrow"><td>둘 다</td><td>바로 찾고 + 바로 옮김 → O(1)</td><td>없음</td></tr>
+</table>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 항목 3</p><p class="pg"></p></div>
+
+</section>
+<section id="lru-touch" class="alt" style="gap:28px;">
+<div class="head">
+<p class="eyebrow">항목 3 · LRU ②</p>
+<h2>키를 쓰면 줄 맨 앞으로: 찾기 한 번 + 옮기기 한 번</h2>
+</div>
+<div class="easy">
+<p class="pill">쉽게 말하면</p>
+<p class="say">GET user:1이 성공하면 ① 주소록(해시맵)으로 user:1의 칸을 <b>바로 찾고</b> ② 그 칸을 줄 <b>맨 앞으로 옮긴다</b>. 줄을 처음부터 훑지 않으니 키가 아무리 많아도 빠르다</p>
+</div>
+<div class="stack" style="gap:14px;">
+<div class="row" style="gap:28px;">
+<p class="small" style="width:220px;">GET user:1 전</p>
+<div class="nodes"><div class="node"><p class="d">user:3</p></div><svg style="flex-shrink:0;align-self:center;display:block;color:var(--ink)" width="72" height="16"><line x1="2" y1="8" x2="70" y2="8" stroke="currentColor" stroke-width="3"/><polygon points="70.0,8.0 56.0,15.0 56.0,1.0" fill="currentColor"/><polygon points="2.0,8.0 16.0,1.0 16.0,15.0" fill="currentColor"/></svg><div class="node"><p class="d">user:2</p></div><svg style="flex-shrink:0;align-self:center;display:block;color:var(--ink)" width="72" height="16"><line x1="2" y1="8" x2="70" y2="8" stroke="currentColor" stroke-width="3"/><polygon points="70.0,8.0 56.0,15.0 56.0,1.0" fill="currentColor"/><polygon points="2.0,8.0 16.0,1.0 16.0,15.0" fill="currentColor"/></svg><div class="node hot"><p class="d">user:1</p></div></div>
+<p class="small muted">← 맨 뒤 = 다음에 지울 키</p>
+</div>
+<div class="row" style="gap:28px;">
+<p class="small" style="width:220px;">GET user:1 후</p>
+<div class="nodes"><div class="node hot"><p class="d">user:1</p></div><svg style="flex-shrink:0;align-self:center;display:block;color:var(--ink)" width="72" height="16"><line x1="2" y1="8" x2="70" y2="8" stroke="currentColor" stroke-width="3"/><polygon points="70.0,8.0 56.0,15.0 56.0,1.0" fill="currentColor"/><polygon points="2.0,8.0 16.0,1.0 16.0,15.0" fill="currentColor"/></svg><div class="node"><p class="d">user:3</p></div><svg style="flex-shrink:0;align-self:center;display:block;color:var(--ink)" width="72" height="16"><line x1="2" y1="8" x2="70" y2="8" stroke="currentColor" stroke-width="3"/><polygon points="70.0,8.0 56.0,15.0 56.0,1.0" fill="currentColor"/><polygon points="2.0,8.0 16.0,1.0 16.0,15.0" fill="currentColor"/></svg><div class="node"><p class="d">user:2</p></div></div>
+<p class="small muted">← 이제 user:2가 맨 뒤</p>
+</div>
+</div>
+<div class="cols-64">
+<div class="steps">
+<div class="step"><p class="num b">1</p><p class="tx"><b>찾기 (해시맵)</b> “user:1의 칸은 어디?” → 칸을 바로 받는다</p></div>
+<div class="step"><p class="num">2</p><p class="tx"><b>옮기기 (리스트)</b> 그 칸을 맨 앞으로. 앞뒤 연결만 바꾼다</p></div>
+<div class="step"><p class="num">+</p><p class="tx">처음 보는 키(새 SET)면 맨 앞에 새 칸을 만들고 주소록에 등록</p></div>
+</div>
+<div class="card hl"><p class="k">‘사용’으로 치는 것</p><p class="t">SET 성공, GET 성공만. EXISTS · TTL · EXPIRE는 순서를 바꾸지 않는다</p></div>
+</div>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 항목 3</p><p class="pg"></p></div>
+
+</section>
+<section id="heap" style="gap:28px;">
+<div class="head">
+<p class="eyebrow">항목 3 · TTL ① 최소 힙</p>
+<h2>최소 힙: 가장 먼저 만료될 키가 항상 맨 위</h2>
+</div>
+<div class="easy">
+<p class="pill">쉽게 말하면</p>
+<p class="say">응급실 대기실처럼 <b>가장 급한 사람이 항상 맨 앞</b>에 오도록 정리해 두는 구조. 맨 위 하나만 보면 다음에 만료될 키를 바로 안다</p>
+</div>
+<div class="cols-46">
+<div class="stack" style="gap:16px;">
+<div class="tree">
+<svg style="position:absolute;left:0;top:0;overflow:visible;color:var(--soft)" width="1" height="1"><line x1="320.0" y1="64.0" x2="140.0" y2="130.0" stroke="currentColor" stroke-width="3"/></svg>
+<svg style="position:absolute;left:0;top:0;overflow:visible;color:var(--soft)" width="1" height="1"><line x1="320.0" y1="64.0" x2="500.0" y2="130.0" stroke="currentColor" stroke-width="3"/></svg>
+<svg style="position:absolute;left:0;top:0;overflow:visible;color:var(--soft)" width="1" height="1"><line x1="140.0" y1="194.0" x2="90.0" y2="260.0" stroke="currentColor" stroke-width="3"/></svg>
+<svg style="position:absolute;left:0;top:0;overflow:visible;color:var(--soft)" width="1" height="1"><line x1="140.0" y1="194.0" x2="290.0" y2="260.0" stroke="currentColor" stroke-width="3"/></svg>
+<p class="hn root" style="left:230px; top:0px;">(103,"b")</p>
+<p class="hn" style="left:50px; top:130px;">(105,"a")</p>
+<p class="hn" style="left:410px; top:130px;">(108,"d")</p>
+<p class="hn" style="left:0px; top:260px;">(109,"c")</p>
+<p class="hn" style="left:200px; top:260px;">(112,"e")</p>
+</div>
+<p class="small muted">(만료 시각, 키) · 숫자가 작을수록 먼저 만료<br>실제로는 배열에 맨 위부터 [0], [1], [2] … 순서로 저장</p>
+</div>
+<div class="stack" style="gap:16px;">
+<table style="font-size:24px;">
+<tr class="th"><th style="width:30%">방법</th><th style="width:36%">다음 만료 키 찾기</th><th>새 EXPIRE 넣기</th></tr>
+<tr><td>전부 훑기</td><td>느림 O(n)</td><td>빠름 O(1)</td></tr>
+<tr class="zebra"><td>정렬해 두기</td><td>빠름 O(1)</td><td>느림 O(n)</td></tr>
+<tr class="hlrow"><td>최소 힙</td><td>빠름 O(1)</td><td>꽤 빠름 O(log n)</td></tr>
+</table>
+<div class="card">
+<p class="k">규칙은 하나: 부모 ≤ 자식</p>
+<p class="t"><b>넣을 때</b> 맨 끝에 넣고, 부모보다 작으면 위로 자리 바꾸기<br><b>꺼낼 때</b> 맨 위를 빼고 마지막 것을 올린 뒤, 더 작은 자식과 자리 바꾸며 내려가기</p>
+</div>
+</div>
+</div>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 항목 3</p><p class="pg"></p></div>
+
+</section>
+<section id="lazy" class="alt" style="gap:28px;">
+<div class="head">
+<p class="eyebrow">항목 3 · TTL ② 만료 정리</p>
+<h2>만료 정리: 맨 위만 확인하고, 꺼낼 때 진짜인지 검사</h2>
+</div>
+<div class="easy">
+<p class="pill">쉽게 말하면</p>
+<p class="say">택배 보관함에서 <b>기한이 가장 빠른 것만</b> 확인한다. 그게 아직이면 나머지는 볼 필요도 없다. 이미 찾아간 택배의 쪽지(유령)는 꺼낼 때 버린다</p>
+</div>
+<div class="cols">
+<div class="stack" style="gap:16px;">
+<p class="small muted">모든 명령이 시작될 때 실행 (_purge_expired_from_heap)</p>
+<div class="steps">
+<div class="step"><p class="num">1</p><p class="tx">힙 <b>맨 위</b>(가장 빨리 만료될 것)를 본다</p></div>
+<div class="step"><p class="num">2</p><p class="tx">아직 시간이 안 됐으면 <b>바로 멈춘다</b><br><span class="muted">맨 위가 아직이면 나머지도 전부 아직</span></p></div>
+<div class="step"><p class="num">3</p><p class="tx">시간이 지났으면 꺼낸다</p></div>
+<div class="step"><p class="num">4</p><p class="tx">그 키의 실제 만료 시각과 <b>같으면 진짜 → 삭제</b><br>다르거나 키가 없으면 <b>유령 → 버림</b></p></div>
+</div>
+</div>
+<div class="stack" style="gap:16px;">
+<div class="card"><p class="k">유령(오래된 쪽지)은 언제 생기나</p><p class="t">DEL로 키를 지웠을 때 · SET으로 덮어써서 TTL이 없어졌을 때 · EXPIRE를 다시 걸어 옛 시각이 남았을 때</p></div>
+<div class="card hl"><p class="k">왜 바로 안 지우나 (lazy deletion)</p><p class="t">힙 중간의 쪽지를 찾아 지우려면 위치 추적이 더 필요하다. 꺼낼 때 검사하는 쪽이 단순하고 과제도 허용한다. 키 명령마다 그 키를 한 번 더 확인하는 이중 안전장치도 있다</p></div>
+</div>
+</div>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 항목 3</p><p class="pg"></p></div>
+
+</section>
+<section id="evict" style="gap:28px;">
+<div class="head">
+<p class="eyebrow">항목 3 · 메모리 관리</p>
+<h2>메모리가 넘치면: 줄 맨 뒤부터 하나씩 지운다</h2>
+</div>
+<div class="easy">
+<p class="pill">쉽게 말하면</p>
+<p class="say">SET으로 값을 넣었더니 maxmemory를 넘었다면, <b>가장 오래 안 쓴 키부터</b> 지워서 다시 한도 안으로 맞춘다</p>
+</div>
+<div class="cols-64">
+<div class="steps" style="gap:16px;">
+<div class="step"><p class="num b">1</p><p class="tx"><b>청소</b> 만료된 키를 먼저 정리한다</p></div>
+<div class="step"><p class="num">2</p><p class="tx"><b>크기 재기</b> 키 + 값의 바이트 수. 이것 하나만으로 한도를 넘으면 OOM 에러, 아무것도 바꾸지 않는다</p></div>
+<div class="step"><p class="num">3</p><p class="tx"><b>저장</b> 덮어쓰기면 옛 값 크기를 빼고 → 새 값 저장(TTL 초기화) → used_memory += 크기 → 줄 맨 앞으로</p></div>
+<div class="step"><p class="num">4</p><p class="tx"><b>지우기</b> 한도 이하가 될 때까지 줄 맨 뒤 키 삭제 → used_memory −= 그 크기, evicted_keys += 1</p></div>
+</div>
+<div class="stack" style="gap:16px;">
+<div class="card blueline"><p class="kb">숫자로 보면 (maxmemory 30)</p><p class="tm">20B + user:3 13B = 33B &gt; 30<br>맨 뒤 user:1(11B) 삭제<br>33 − 11 = 22B → 한도 안<br>evicted_keys: 0 → 1</p></div>
+<div class="card hl"><p class="k">끝없이 지우지 않는 이유</p><p class="t">방금 넣은 키는 맨 앞이라 지울 차례가 가장 늦고, 혼자서도 넘치는 키는 2단계에서 이미 거절했다</p></div>
+</div>
+</div>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 항목 3</p><p class="pg"></p></div>
+
+</section>
+<section id="get-flow" class="alt" style="gap:28px;">
+<div class="head">
+<p class="eyebrow">항목 3 · GET 전체 흐름</p>
+<h2>GET: 살아 있는 키인지 먼저 보고, 돌려줄 때만 기록</h2>
+</div>
+<div class="easy">
+<p class="pill">쉽게 말하면</p>
+<p class="say">유통기한 지난 우유는 꺼내 주지 않고 버린다. 그리고 <b>실제로 건네준 우유만</b> “방금 꺼냄”으로 표시한다</p>
+</div>
+<div class="cols">
+<div class="steps" style="gap:16px;">
+<div class="step"><p class="num b">1</p><p class="tx"><b>전체 청소</b> 힙 맨 위부터 만료된 키 정리</p></div>
+<div class="step"><p class="num b">2</p><p class="tx"><b>이 키, 만료됐나?</b> 그렇다면 지우고 (nil)</p></div>
+<div class="step"><p class="num b">3</p><p class="tx"><b>이 키, 있나?</b> 없으면 (nil)</p></div>
+<div class="step"><p class="num">4</p><p class="tx"><b>“방금 씀” 기록</b> 줄 맨 앞으로 (LRU 갱신)</p></div>
+<div class="step"><p class="num">5</p><p class="tx"><b>값 돌려주기</b> 화면에 "Alice"처럼 출력</p></div>
+</div>
+<div class="stack" style="gap:16px;">
+<table style="font-size:24px;">
+<tr class="th"><th style="width:38%">상황</th><th style="width:28%">결과</th><th>LRU 기록</th></tr>
+<tr class="hlrow"><td>값이 있음</td><td>"Alice"</td><td>함 (맨 앞으로)</td></tr>
+<tr><td>만료돼서 지움</td><td>(nil)</td><td>안 함</td></tr>
+<tr class="zebra"><td>원래 없는 키</td><td>(nil)</td><td>안 함</td></tr>
+</table>
+<div class="card hl"><p class="k">왜 실패하면 기록하지 않나</p><p class="t">건네준 게 없으니 ‘사용’이 아니다. 이미 지운 키를 줄에 다시 세우면 데이터 없는 유령 칸이 생긴다</p></div>
+</div>
+</div>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 항목 3</p><p class="pg"></p></div>
+
+</section>
+<section id="bigo" style="gap:28px;">
+<div class="head">
+<p class="eyebrow">항목 2·3 정리 · 외워 둘 한 장</p>
+<h2>속도 한 장 정리: O(1) · O(log n) · O(n)</h2>
+</div>
+<div class="cols3" style="gap:20px;">
+<div class="card blueline"><p class="kb">O(1) · 사물함</p><p class="t">번호를 알면 바로 연다. 10개든 100만 개든 1번</p></div>
+<div class="card"><p class="k">O(log n) · 해저 케이블</p><p class="t">끊긴 곳을 절반씩 잘라 찾는다. 1,000구간 → 약 10번, 2배여도 11번</p></div>
+<div class="card"><p class="k">O(n) · 처음부터 하나씩</p><p class="t">늘어난 만큼 시간도 늘어난다. 1,000개면 최악 1,000번</p></div>
+</div>
+<table style="font-size:24px;">
+<tr class="th"><th style="width:32%">작업</th><th style="width:18%">속도</th><th>쉬운 이유</th></tr>
+<tr><td>해시맵 찾기 · 넣기 · 지우기</td><td>보통 O(1)</td><td>사물함처럼 서랍 번호를 계산해 그 서랍만 연다</td></tr>
+<tr class="zebra"><td>해시맵 서랍 2배 늘리기</td><td>O(n), 가끔</td><td>전부 다시 넣지만 가끔만 → 평균하면 O(1)</td></tr>
+<tr><td>리스트 넣기 · 빼기 · 맨 앞으로</td><td>O(1)</td><td>앞뒤 연결만 바꾼다</td></tr>
+<tr class="zebra"><td>힙 맨 위 보기</td><td>O(1)</td><td>가장 빨리 만료될 키가 항상 맨 위</td></tr>
+<tr><td>힙 넣기 · 꺼내기</td><td>O(log n)</td><td>트리 층 수만큼만 자리 바꾸기 (100만 개도 약 20번)</td></tr>
+<tr class="hlrow"><td>SET · GET 전체</td><td>보통 O(1)</td><td>찾기(해시맵) + 옮기기(리스트)</td></tr>
+<tr><td>KEYS</td><td>O(n)</td><td>모든 키를 보여줘야 해서 처음부터 하나씩 전부</td></tr>
+</table>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 요약</p><p class="pg"></p></div>
+
+</section>
+<section id="d4" class="dark" style="justify-content:center;">
+<div class="row" style="gap:64px; align-items:center;">
+<p class="bignum">04</p>
+<div class="head">
+<p class="eyebrow">평가 항목 4</p>
+<h2>확장 사고 및 구조 개선</h2>
+<p class="lead">정답보다 “근거 있는 설계 판단”을 보여주는 항목</p>
+</div>
+</div>
+<ul class="qlist">
+<li>LRU 대신 LFU 정책을 구현한다면 자료구조를 어떻게 바꿔야 하나</li>
+<li>데이터가 10만 건이 되면 어디가 병목이고, 어떻게 개선하나</li>
+<li>used_memory에 자료구조 오버헤드까지 넣으면 무엇이 달라지고, 공정한 비교를 위해 어떤 보정이 필요한가</li>
+</ul>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 항목 4</p><p class="pg"></p></div>
+
+</section>
+<section id="lfu" style="gap:28px;">
+<div class="head">
+<p class="eyebrow">항목 4 · Q1 LFU</p>
+<h2>LFU로 바꾼다면: 사용 횟수별로 줄을 따로 세운다</h2>
+</div>
+<div class="easy">
+<p class="pill">쉽게 말하면</p>
+<p class="say"><b>LFU = Least Frequently Used</b>, 가장 적게 쓴 것부터 지우기. 카톡방 정리로 치면 <b>대화를 가장 적게 한 방</b>부터 나가는 것 (최근 대화 없는 방부터 나가면 LRU)</p>
+</div>
+<div class="cols-46">
+<div class="stack tight" style="gap:14px;">
+<p class="pill">min_freq = 1 (지금 가장 적은 횟수)</p>
+<div class="bucket"><p class="bidx hit" style="width:130px;">1번 씀</p><svg style="flex-shrink:0;align-self:center;display:block;color:var(--ink)" width="48" height="16"><line x1="2" y1="8" x2="46" y2="8" stroke="currentColor" stroke-width="3"/><polygon points="46.0,8.0 32.0,15.0 32.0,1.0" fill="currentColor"/></svg><p class="entry">"d"</p><svg style="flex-shrink:0;align-self:center;display:block;color:var(--ink)" width="48" height="16"><line x1="2" y1="8" x2="46" y2="8" stroke="currentColor" stroke-width="3"/><polygon points="46.0,8.0 32.0,15.0 32.0,1.0" fill="currentColor"/><polygon points="2.0,8.0 16.0,1.0 16.0,15.0" fill="currentColor"/></svg><p class="entry hit">"c"</p><p class="none">← 지울 키</p></div>
+<div class="bucket"><p class="bidx" style="width:130px;">2번 씀</p><svg style="flex-shrink:0;align-self:center;display:block;color:var(--ink)" width="48" height="16"><line x1="2" y1="8" x2="46" y2="8" stroke="currentColor" stroke-width="3"/><polygon points="46.0,8.0 32.0,15.0 32.0,1.0" fill="currentColor"/></svg><p class="entry">"b"</p></div>
+<div class="bucket"><p class="bidx" style="width:130px;">5번 씀</p><svg style="flex-shrink:0;align-self:center;display:block;color:var(--ink)" width="48" height="16"><line x1="2" y1="8" x2="46" y2="8" stroke="currentColor" stroke-width="3"/><polygon points="46.0,8.0 32.0,15.0 32.0,1.0" fill="currentColor"/></svg><p class="entry">"a"</p></div>
+<p class="small muted">가장 적게 쓴 줄(1번 씀)의 맨 뒤 "c"를 지운다. 횟수가 같으면 그 안에서 가장 오래된 것부터</p>
+</div>
+<div class="stack" style="gap:16px;">
+<div class="card"><p class="kb">바꿀 것 3가지</p><p class="t">① 칸마다 사용 횟수(freq) 추가<br>② 줄을 횟수별로 여러 개 (횟수 → 줄, 해시맵으로)<br>③ 가장 작은 횟수 min_freq를 기억</p></div>
+<div class="steps" style="gap:12px;">
+<div class="step"><p class="num">1</p><p class="tx">쓰면: 지금 횟수 줄에서 빼서 → (횟수+1) 줄 맨 앞에</p></div>
+<div class="step"><p class="num">2</p><p class="tx">원래 줄이 비었고 그게 min_freq면 → min_freq + 1</p></div>
+<div class="step"><p class="num">3</p><p class="tx">새 키는 1번 줄에 · 지울 땐 min_freq 줄의 맨 뒤</p></div>
+</div>
+<p class="small muted">모두 “빼기 · 넣기”뿐이라 여전히 O(1)</p>
+</div>
+</div>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 항목 4</p><p class="pg"></p></div>
+
+</section>
+<section id="scale" class="alt" style="gap:28px;">
+<div class="head">
+<p class="eyebrow">항목 4 · Q2 데이터 10만 건</p>
+<h2>10만 건이 되면: 평소엔 빠르고, “대청소 날”만 느리다</h2>
+</div>
+<div class="easy">
+<p class="pill">쉽게 말하면</p>
+<p class="say">10만 건이어도 SET · GET 한 번은 여전히 빠르다. 문제는 가끔 <b>몰아서 한꺼번에</b> 하는 일 4가지가 그 순간만 느리게 만드는 것</p>
+</div>
+<div class="cols" style="gap:24px;">
+<div class="card"><p class="k">① 서랍장 바꾸기 = 이사</p><p class="t">서랍을 2배로 늘릴 때 키를 전부 옮긴다. 10만 건이면 마지막 이사 때 약 9.8만 개를 한 번에</p><p class="kb">→ 처음부터 큰 서랍장 · 조금씩 나눠 옮기기</p></div>
+<div class="card"><p class="k">② 힙의 유령 쪽지 = 냉장고 메모지</p><p class="t">EXPIRE를 다시 걸 때마다 새 메모를 붙이고 옛 메모는 그대로 → 메모가 쌓여 힙이 커진다</p><p class="kb">→ 옛 메모 위치를 기억해 바로 고치기 · 많으면 싹 정리</p></div>
+<div class="card"><p class="k">③ 만료가 한꺼번에 = 반납 마감일</p><p class="t">같은 시각에 수만 개가 만료되면, 다음 손님 한 명(다음 명령)이 그걸 혼자 다 치운다</p><p class="kb">→ 한 번에 치울 양 · 시간에 상한 두기</p></div>
+<div class="card"><p class="k">④ KEYS = 전화번호부 통째로 읽기</p><p class="t">10만 개 키를 한 번에 만들어 화면에 쏟아낸다</p><p class="kb">→ 페이지를 나눠 조금씩 보여주기 (SCAN)</p></div>
+</div>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 항목 4</p><p class="pg"></p></div>
+
+</section>
+<section id="memmodel" style="gap:28px;">
+<div class="head">
+<p class="eyebrow">항목 4 · Q3 used_memory 모델</p>
+<h2>used_memory에 자료구조 비용까지 세면?</h2>
+</div>
+<div class="easy">
+<p class="pill">쉽게 말하면</p>
+<p class="say">택배 무게를 잴 때 <b>물건만</b> 재느냐, <b>상자 · 뽁뽁이까지</b> 재느냐의 차이</p>
+</div>
+<div class="cols3" style="gap:20px;">
+<div class="tile" style="border:3px solid var(--blue);"><p class="big b" style="font-size:56px;">11B</p><p class="t"><b>지금: 물건만</b><br>"user:1" 6B + "Alice" 5B</p></div>
+<div class="tile" style="border:3px solid var(--red);"><p class="big" style="font-size:56px;">약 420B</p><p class="t"><b>바꾸면: 상자까지</b><br>칸 · 쪽지 · 글자 객체 8개 (이 맥에서 측정)</p></div>
+<div class="tile"><p class="big" style="font-size:56px;">한도 30B</p><p class="t">지금: 키 2개 들어감 (20B)<br>바꾸면: <b>1개도 못 넣음</b> (OOM)</p></div>
+</div>
+<div class="card hl"><p class="k">또 하나의 문제: 상자 무게가 컴퓨터마다 다르다</p><p class="t">파이썬 버전 · 64비트 여부에 따라 객체 크기가 달라서, 같은 코드 · 같은 명령인데도 결과(지워지는 키, OOM 여부)가 달라질 수 있다</p></div>
+<div class="stack" style="gap:14px;">
+<p class="small muted">그래서 공정하게 비교 · 채점하려면</p>
+<div class="cols3" style="gap:20px;">
+<div class="step"><p class="num">1</p><p class="tx">상자 무게를 <b>“키 하나당 몇 B”로 약속</b>해 두기</p></div>
+<div class="step"><p class="num">2</p><p class="tx"><b>물건과 상자 무게를 따로</b> 보여주기 (진짜 Redis도 그렇게 함)</p></div>
+<div class="step"><p class="num">3</p><p class="tx">한도와 채점 예시를 <b>같은 방식으로 다시 계산</b></p></div>
+</div>
+</div>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 항목 4</p><p class="pg"></p></div>
+
+</section>
+<section id="qa" class="dark">
+<div class="head">
+<p class="eyebrow">대비 · 예상 꼬리 질문</p>
+<h2>이런 질문이 이어서 나올 수 있다</h2>
+</div>
+<div class="cols3" style="gap:24px;">
+<div class="dcard"><p class="q">Q. DEL하면 TTL 힙에서도 지워지나?</p><p class="t">만료 시각은 데이터 엔트리 안에 있어 함께 사라진다. 힙에 남은 항목은 꺼낼 때 검증해서 버린다 (lazy deletion)</p></div>
+<div class="dcard"><p class="q">Q. maxmemory를 줄이면 바로 지워지나?</p><p class="t">아니다. CONFIG SET은 한도만 바꾸고, 과제 규칙대로 다음 SET 직후 제거된다</p></div>
+<div class="dcard"><p class="q">Q. 방금 SET한 키가 지워질 수 있나?</p><p class="t">없다. 방금 키는 head에 있고, 혼자서도 넘치는 키는 OOM으로 먼저 거절했다</p></div>
+<div class="dcard"><p class="q">Q. dict를 정말 안 썼나?</p><p class="t">grep으로 확인. list는 버킷 배열 · 힙 배열처럼 “고정 길이 배열 · 인덱스 접근” 용도로만 사용 (과제 허용)</p></div>
+<div class="dcard"><p class="q">Q. shlex는 써도 되나?</p><p class="t">따옴표를 인식해 입력을 자르는 도구일 뿐, 키-값 저장 자료구조가 아니다</p></div>
+<div class="dcard"><p class="q">Q. 보너스는?</p><p class="t">이번엔 필수 요구사항 완성에 집중해 미구현. 힙 배열 · 버킷 배열을 직접 만든 동적 배열로 바꾸는 것이 다음 단계</p></div>
+</div>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 꼬리 질문</p><p class="pg"></p></div>
+
+</section>
+<section id="summary" class="accent" style="justify-content:center;">
+<p class="eyebrow" style="color:var(--paper);">마무리 · 30초 요약</p>
+<h2 style="font-size:52px; line-height:1.45; font-weight:500;">dict 없이 해시맵 · 이중 연결 리스트 · 최소 힙을 직접 만들었습니다. 해시맵은 31 곱셈 해시로 서랍을 정하고 충돌은 리스트로 매달며, 0.75를 넘으면 2배로 늘립니다. LRU는 <b>해시맵으로 찾고 리스트로 옮겨</b> O(1)이고, TTL은 <b>힙의 맨 위만 보면</b> 가장 빠른 만료를 알 수 있습니다.</h2>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 마무리</p><p class="pg"></p></div>
+
+</section>
+
+</body></html>

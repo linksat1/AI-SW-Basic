@@ -1,0 +1,45 @@
+<section id="demo-ttl" class="alt">
+<div class="head">
+<p class="eyebrow">항목 1 · 시연 ③</p>
+<h2>EXPIRE / TTL: 숫자 3개의 뜻만 기억하면 된다</h2>
+</div>
+<div class="row" style="gap:20px; background:var(--card); border:2px solid var(--line); border-radius:16px; padding:16px 24px;">
+<p class="pill" style="flex-shrink:0;">TTL이란?</p>
+<p style="font-size:26px; line-height:1.5;"><b>Time To Live = 키의 남은 수명.</b> EXPIRE로 “N초 뒤 자동 삭제”를 걸고, TTL로 남은 초를 확인한다</p>
+</div>
+<div class="cols-46">
+<p class="code">mini-redis&gt; SET user:2 Bob<br>OK<br>mini-redis&gt; EXPIRE user:2 3<br>(integer) 1<br>mini-redis&gt; TTL user:2<br>(integer) 2 <span class="c"># 2.99초 → 정수로 버림</span><br><span class="c"># … 3초 기다린다 …</span><br>mini-redis&gt; GET user:2<br>(nil)<br>mini-redis&gt; TTL user:2<br>(integer) -2</p>
+<div class="stack">
+<div class="cols3" style="gap:20px;">
+<div class="tile"><p class="big">-2</p><p class="t">키가 없음<br>(만료돼서 삭제됨 포함)</p></div>
+<div class="tile"><p class="big b">-1</p><p class="t">키는 있는데<br>만료 시간이 없음</p></div>
+<div class="tile"><p class="big">N</p><p class="t">만료까지<br>남은 초</p></div>
+</div>
+<div class="card">
+<p class="k">과제가 명시한 엣지 케이스</p>
+<ul style="font-size:26px; line-height:1.5; margin:0; padding-left:32px; color:var(--ink);">
+<li>SET으로 덮어쓰면 기존 TTL은 초기화 → TTL은 -1</li>
+<li>없는 키에 EXPIRE → (integer) 0</li>
+<li>EXPIRE 0 이하 → 즉시 삭제하고 (integer) 1</li>
+<li>만료된 키 GET → 먼저 삭제 후 (nil), LRU 갱신 안 함</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 항목 1</p><p class="pg"></p></div>
+<aside>[이 슬라이드가 설명하는 것] 키에 수명(TTL)을 걸고, 시간이 지나면 자동으로 사라지는 것을 보여주는 시연입니다. 평가 질문 “EXPIRE/TTL 규칙이 동작하며 만료된 키가 적절히 제거되는가”에 대한 시연입니다.
+
+[TTL이란 — 먼저 이렇게 설명] “TTL은 Time To Live의 약자로, 키의 ‘남은 수명’입니다. 우유의 유통기한처럼 키에 만료 시간을 붙여 두면, 그 시간이 지났을 때 자동으로 삭제됩니다. 실제 서비스에서는 로그인 세션(30분 뒤 자동 로그아웃), 문자 인증번호(3분 뒤 무효), 잠깐만 보관하는 캐시 데이터에 많이 씁니다.
+명령어는 두 개입니다. EXPIRE는 ‘이 키를 N초 뒤에 지워라’라고 수명을 거는 명령이고, TTL은 ‘이 키가 몇 초 남았나’를 묻는 명령입니다.”
+
+[헷갈리기 쉬운 점] TTL은 개념(남은 수명)의 이름이면서, 남은 시간을 조회하는 명령어 이름이기도 합니다. 수명을 ‘거는’ 명령은 EXPIRE입니다.
+
+[대본] “EXPIRE user:2 3은 3초 뒤 만료되도록 설정하는 명령이고, 성공하면 1이 나옵니다. 바로 TTL을 보면 2가 나오는데, 실제로 남은 시간이 2.99초라서 정수로 버림했기 때문입니다. 과제 예시도 2입니다. 3초가 지난 뒤 GET하면 (nil), TTL은 -2가 나옵니다.
+TTL의 숫자는 세 가지만 기억하면 됩니다. -2는 키 자체가 없음, -1은 키는 있지만 만료 시간이 없음, 양수 N은 남은 초입니다.”
+
+[엣지 케이스 시연 추천] SET a 1 → EXPIRE a 100 → SET a 2 → TTL a 를 입력하면 -1이 나와서 “덮어쓰면 TTL 초기화” 규칙을 보여줄 수 있습니다. EXPIRE nokey 10 → 0도 함께.
+
+[원리 한 줄] 만료 시각은 _ValueEntry의 expire_at에 저장하고, 모든 키 명령 실행 전에 _expire_if_needed로 “이미 지났으면 지우고 없는 키로 취급”합니다.
+
+근거: 제출/results/03_TTL_실제만료.txt, 06_TTL_엣지케이스.txt</aside>
+</section>

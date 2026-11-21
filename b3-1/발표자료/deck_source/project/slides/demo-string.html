@@ -1,0 +1,39 @@
+<section id="demo-string" style="gap:28px;">
+<div class="head">
+<p class="eyebrow">항목 1 · 시연 ① — 파란 줄은 터미널, 흰 줄은 Mini Redis 안</p>
+<h2>실행부터 String 명령 6개까지 순서대로 입력한다</h2>
+</div>
+<div class="easy">
+<p class="pill">쉽게 말하면</p>
+<p class="say">이름표(키)에 내용(값)을 붙여 보관한다. <b>SET = 적기 · GET = 읽기 · DEL = 지우기</b>, 나머지는 확인용</p>
+</div>
+<table class="mono">
+<tr class="th"><th style="width:36%">입력 (프롬프트 포함)</th><th style="width:20%">출력</th><th>여기서 짚을 점</th></tr>
+<tr style="background:var(--bluefill);"><td>% python3 -m mini_redis</td><td>mini-redis&gt;</td><td>b3-1 폴더에서 실행. 프롬프트가 바뀌면 Mini Redis 안</td></tr>
+<tr><td>mini-redis&gt; SET user:1 Alice</td><td>OK</td><td>user:1이라는 이름표에 Alice 저장</td></tr>
+<tr class="zebra"><td>mini-redis&gt; GET user:1</td><td>"Alice"</td><td>값을 읽으면 큰따옴표로 감싸서 보여줌</td></tr>
+<tr><td>mini-redis&gt; EXISTS user:1</td><td>(integer) 1</td><td>있는지 확인: 있으면 1, 없으면 0</td></tr>
+<tr class="zebra"><td>mini-redis&gt; DBSIZE</td><td>(integer) 1</td><td>저장된 키 개수</td></tr>
+<tr><td>mini-redis&gt; KEYS</td><td>1. "user:1"</td><td>키 목록. 없으면 (empty array)</td></tr>
+<tr class="zebra"><td>mini-redis&gt; DEL user:1</td><td>(integer) 1</td><td>지우기 성공은 1</td></tr>
+<tr><td>mini-redis&gt; GET user:1</td><td>(nil)</td><td>(nil) = 없음. 다시 DEL하면 0</td></tr>
+<tr style="background:var(--bluefill);"><td>mini-redis&gt; exit</td><td>%</td><td>터미널로 돌아옴 (quit도 가능)</td></tr>
+</table>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 항목 1</p><p class="pg"></p></div>
+<aside>[이 슬라이드가 설명하는 것] 프로그램을 실행하고 String 기본 명령 6개를 직접 입력해 보여주는 시연 순서표입니다. 평가 질문 “SET, GET, DEL, EXISTS, DBSIZE, KEYS 명령어가 모두 정상 동작하는가”에 대한 시연입니다.
+
+[시연 순서] 표의 왼쪽 줄을 위에서부터 그대로 입력합니다. 단, 맨 앞의 프롬프트(“%” 또는 “mini-redis&gt;”)는 화면에 이미 떠 있는 부분이니 입력하지 않습니다. 파란 줄은 터미널(zsh)에서, 흰 줄은 Mini Redis 안에서 입력합니다.
+
+[주의] 프롬프트를 꼭 먼저 확인하세요.
+- 터미널(%)에서 SET을 입력하면 → zsh: command not found: SET
+- Mini Redis 안(mini-redis&gt;)에서 python3를 입력하면 → (error) ERR unknown command 'python3'
+터미널 프롬프트가 “… b3-1 %”가 아니라면 먼저 cd b3-1 로 이동합니다(AI-SW-Basic 폴더 기준).
+
+[용어] (integer) N = 정수 결과, (nil) = 값이 없음, "Alice" = 문자열 값, OK = 성공.
+
+[대본] “먼저 b3-1 폴더에서 python3 -m mini_redis로 실행하면 mini-redis&gt; 프롬프트가 나옵니다. 이제 String 기본 명령 6개를 보여드리겠습니다. SET으로 user:1에 Alice를 저장하면 OK가 나오고, GET하면 큰따옴표로 감싼 값이 나옵니다. EXISTS는 있으면 1, DBSIZE는 키 개수, KEYS는 전체 키 목록입니다. DEL하면 1이 나오고, 다시 GET하면 없다는 뜻의 (nil)입니다. 끝낼 때는 exit를 입력합니다.”
+
+[질문 대비] “DEL하면 무엇이 지워지나요?” → “_remove_key 함수 하나로 데이터(_map), LRU 줄과 주소록, used_memory 계산을 한꺼번에 정리합니다. TTL 힙의 쪽지는 lazy deletion으로 처리합니다(19페이지).”
+
+[참고] 따옴표 값 SET user:1 "Alice"도 허용됩니다(shlex 파싱). 근거 로그: 제출/results/01_string_기본명령어.txt</aside>
+</section>

@@ -1,0 +1,42 @@
+<section id="dll-node">
+<div class="head">
+<p class="eyebrow">항목 2 · 이중 연결 리스트 ①</p>
+<h2>이중 연결 리스트: 각 칸이 “앞 칸과 뒤 칸”을 기억하는 줄</h2>
+</div>
+<div class="row" style="gap:20px; background:var(--card); border:2px solid var(--line); border-radius:16px; padding:16px 24px;">
+<p class="pill" style="flex-shrink:0;">쉽게 말하면</p>
+<p style="font-size:26px; line-height:1.5;">놀이공원 줄에서 각자 <b>바로 앞 사람과 바로 뒤 사람만</b> 알고 있는 것과 같다. 그래서 중간의 한 사람이 빠져도 앞뒤 사람끼리만 서로 이어 주면 된다</p>
+</div>
+<div class="stack" style="gap:12px;">
+<div class="row" style="justify-content:space-between; width:1200px;">
+<p class="nlabel">head = 줄의 맨 앞 (가장 최근에 쓴 키)</p>
+<p class="nlabel b">tail = 줄의 맨 뒤 (가장 오래 안 쓴 키)</p>
+</div>
+<div class="nodes">
+<div class="node hot"><p class="f">None</p><p class="d">"user:3"</p><p class="f">next</p></div>
+<x-connector class="link" head="both"></x-connector>
+<div class="node"><p class="f">prev</p><p class="d">"user:2"</p><p class="f">next</p></div>
+<x-connector class="link" head="both"></x-connector>
+<div class="node"><p class="f">prev</p><p class="d">"user:1"</p><p class="f">None</p></div>
+</div>
+<p class="small"><b>그림 읽는 법</b> · 상자 하나 = 노드(칸) 1개 · <b>prev</b> = 앞 칸을 가리킴 · <b>data</b> = 저장한 값 · <b>next</b> = 뒤 칸을 가리킴 · <b>None</b> = 더 없음(줄의 끝) · ⟷ = 서로 가리킴</p>
+</div>
+<div class="cols3" style="gap:24px;">
+<div class="card"><p class="k">Mini Redis 어디에 쓰나</p><p class="t">① LRU 사용 순서 줄: 쓸 때마다 맨 앞으로, 맨 뒤(tail)가 지울 대상<br>② 해시맵에서 같은 서랍에 몰린 키들을 매다는 줄</p></div>
+<div class="card hl"><p class="k">왜 “이중”(앞뒤 둘 다)인가</p><p class="t">뒤만 알면 중간 칸을 뺄 때 앞 칸을 찾으러 처음부터 다시 걸어야 한다. 앞뒤를 다 알면 바로 뺀다 → 줄 길이와 상관없이 같은 시간, O(1)</p></div>
+<div class="card"><p class="k">코드로는 필드 3개</p><p class="tm">class Node:<br>&#160;&#160;prev = None <span class="muted"># 앞 칸</span><br>&#160;&#160;next = None <span class="muted"># 뒤 칸</span><br>&#160;&#160;data = 값&#160;&#160;&#160; <span class="muted"># 실제 값</span></p></div>
+</div>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 항목 2</p><p class="pg"></p></div>
+<aside>[이 슬라이드가 설명하는 것] Mini Redis가 쓰는 기초 부품인 ‘이중 연결 리스트’가 무엇이고, 칸(노드) 하나가 어떻게 생겼는지를 보여줍니다. 평가 질문 “노드 구조(prev, next, data)를 설명할 수 있는가”에 대한 답입니다.
+
+[대본] “이중 연결 리스트는 데이터를 한 줄로 세우는 자료구조인데, 각 칸이 바로 앞 칸과 바로 뒤 칸을 직접 기억합니다. 놀이공원 줄에서 각자 앞 사람과 뒷사람만 알고 있는 것과 같습니다.
+칸 하나를 노드라고 부르고, 노드는 세 부분으로 되어 있습니다. prev는 앞 칸, data는 실제 값, next는 뒤 칸입니다. 맨 앞 칸은 앞이 없으니 prev가 None, 맨 뒤 칸은 뒤가 없으니 next가 None입니다. 리스트 전체는 맨 앞(head)과 맨 뒤(tail)를 기억합니다.
+Mini Redis에서는 이걸 두 군데에 씁니다. 하나는 LRU 사용 순서입니다. 키를 쓸 때마다 맨 앞으로 옮기니까, 맨 뒤가 가장 오래 안 쓴 키, 즉 메모리가 부족할 때 지울 대상이 됩니다. 다른 하나는 해시맵에서 같은 버킷에 몰린 키들을 매다는 용도입니다.
+‘이중’인 이유는 중간 칸을 빨리 빼기 위해서입니다. 뒤 칸만 기억하는 단일 연결 리스트라면, 중간 칸을 뺄 때 그 앞 칸을 찾으려고 처음부터 다시 따라가야 합니다. 앞뒤를 다 알면 그 자리에서 앞뒤만 이어 주면 되니까, 줄이 아무리 길어도 시간이 같습니다. 이걸 O(1)이라고 합니다.”
+
+[질문 대비] “__slots__는 왜 썼어요?” → “노드 객체가 아주 많이 만들어지기 때문에, 속성을 세 개로 고정해서 객체마다 생기는 내부 __dict__를 없애 메모리를 아끼려고 썼습니다.” (실제 코드: __slots__ = ("prev", "next", "data"))
+
+[질문 대비] “배열(파이썬 list)과 뭐가 달라요?” → “배열은 중간 값을 빼면 뒤의 값을 한 칸씩 당겨야 해서 O(n)입니다. 연결 리스트는 앞뒤 연결만 바꾸면 돼서 O(1)입니다. 대신 연결 리스트는 ‘몇 번째 칸’으로 바로 가는 건 못 하고, 그건 해시맵이 노드 위치를 기억해서 보완합니다.”
+
+[다음 슬라이드] 11페이지에서 칸을 실제로 빼고 옮기는 메서드 6개를 봅니다.</aside>
+</section>

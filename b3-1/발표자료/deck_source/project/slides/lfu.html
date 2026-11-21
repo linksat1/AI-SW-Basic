@@ -1,0 +1,48 @@
+<section id="lfu" style="gap:28px;">
+<div class="head">
+<p class="eyebrow">항목 4 · Q1 LFU</p>
+<h2>LFU로 바꾼다면: 사용 횟수별로 줄을 따로 세운다</h2>
+</div>
+<div class="easy">
+<p class="pill">쉽게 말하면</p>
+<p class="say"><b>LFU = Least Frequently Used</b>, 가장 적게 쓴 것부터 지우기. 카톡방 정리로 치면 <b>대화를 가장 적게 한 방</b>부터 나가는 것 (최근 대화 없는 방부터 나가면 LRU)</p>
+</div>
+<div class="cols-46">
+<div class="stack tight" style="gap:14px;">
+<p class="pill">min_freq = 1 (지금 가장 적은 횟수)</p>
+<div class="bucket"><p class="bidx hit" style="width:130px;">1번 씀</p><x-connector class="blink" head="end"></x-connector><p class="entry">"d"</p><x-connector class="blink" head="both"></x-connector><p class="entry hit">"c"</p><p class="none">← 지울 키</p></div>
+<div class="bucket"><p class="bidx" style="width:130px;">2번 씀</p><x-connector class="blink" head="end"></x-connector><p class="entry">"b"</p></div>
+<div class="bucket"><p class="bidx" style="width:130px;">5번 씀</p><x-connector class="blink" head="end"></x-connector><p class="entry">"a"</p></div>
+<p class="small muted">가장 적게 쓴 줄(1번 씀)의 맨 뒤 "c"를 지운다. 횟수가 같으면 그 안에서 가장 오래된 것부터</p>
+</div>
+<div class="stack" style="gap:16px;">
+<div class="card"><p class="kb">바꿀 것 3가지</p><p class="t">① 칸마다 사용 횟수(freq) 추가<br>② 줄을 횟수별로 여러 개 (횟수 → 줄, 해시맵으로)<br>③ 가장 작은 횟수 min_freq를 기억</p></div>
+<div class="steps" style="gap:12px;">
+<div class="step"><p class="num">1</p><p class="tx">쓰면: 지금 횟수 줄에서 빼서 → (횟수+1) 줄 맨 앞에</p></div>
+<div class="step"><p class="num">2</p><p class="tx">원래 줄이 비었고 그게 min_freq면 → min_freq + 1</p></div>
+<div class="step"><p class="num">3</p><p class="tx">새 키는 1번 줄에 · 지울 땐 min_freq 줄의 맨 뒤</p></div>
+</div>
+<p class="small muted">모두 “빼기 · 넣기”뿐이라 여전히 O(1)</p>
+</div>
+</div>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 항목 4</p><p class="pg"></p></div>
+<aside>[이 슬라이드가 설명하는 것] 평가 질문 “LRU 대신 LFU 정책을 구현한다면 자료구조를 어떻게 변경해야 하는가”에 대한 답입니다. 정답이 정해진 질문이 아니라, 지금 구조를 근거로 합리적인 설계를 말하면 됩니다.
+
+[용어] LFU = Least Frequently Used(가장 드물게 쓰인 것) = 사용 ‘횟수’가 가장 적은 키부터 지우는 규칙. LRU = Least Recently Used(가장 오래 안 쓴 것). LRU는 ‘시간’ 기준, LFU는 ‘횟수’ 기준.
+
+[카톡방 비유]
+- 대화를 가장 적게 한 방부터 나가기 = LFU (횟수)
+- 가장 오래 대화가 없던 방부터 나가기 = LRU (시간)
+차이가 드러나는 예: 작년에 매일 떠들었는데 요즘 조용한 동창방은 LFU면 남고(횟수 많음), LRU면 먼저 나갑니다. 어제 처음 초대받은 모임방(대화 1번)은 LFU면 먼저 나가고, LRU면 남습니다.
+LFU의 단점도 카톡방으로: 예전에 많이 떠든 방이 지금은 안 써도 계속 남습니다. 그래서 실제 Redis의 LFU는 시간이 지나면 횟수를 조금씩 깎습니다(decay).
+평가 때 한 줄: “카톡방을 정리할 때 최근 대화가 없는 방부터 나가면 LRU, 대화를 가장 적게 한 방부터 나가면 LFU입니다. LFU로 바꾸려면 방마다 대화 횟수를 세고, 횟수별로 줄을 따로 세우면 됩니다.”
+
+[대본] “LFU는 사용 횟수가 가장 적은 키를 지우는 정책입니다. 지금 LRU는 시간 순서 줄 하나면 되지만, LFU는 키마다 몇 번 쓰였는지 세야 합니다.
+O(1)을 유지하려면 세 가지를 바꿉니다. 첫째, 칸마다 사용 횟수(freq)를 추가합니다. 둘째, 줄을 하나가 아니라 횟수별로 여러 개 둡니다. ‘1번 쓴 키들’, ‘2번 쓴 키들’처럼요. 이 ‘횟수 → 줄’ 연결도 제가 만든 해시맵으로 관리합니다. 셋째, 지금 가장 작은 횟수를 min_freq로 기억합니다.
+키를 쓰면 지금 횟수의 줄에서 빼서 한 칸 위 횟수 줄의 맨 앞에 넣습니다. 원래 줄이 비었고 그게 min_freq였다면 min_freq를 1 올립니다. 새 키는 1번 줄에 넣고 min_freq를 1로 둡니다. 지울 때는 min_freq 줄의 맨 뒤를 지우는데, 같은 횟수 안에서는 가장 오래 안 쓴 키가 되니 LRU로 동점을 정리하는 셈입니다. 전부 remove_node와 insert_front라서 여전히 O(1)입니다.”
+
+[핵심 한 줄] “해시맵으로 찾고 리스트로 옮긴다는 LRU의 아이디어는 그대로 쓰고, 줄을 횟수별로 여러 개로 늘리는 것입니다.”
+
+[대안(선택)] 최소 힙에 (횟수, 마지막 사용 시각, 키)를 넣는 방법도 있지만, 쓸 때마다 힙을 고쳐야 해서 O(log n)이라 위 방식보다 느립니다.
+[LFU의 단점] 예전에 많이 쓰인 키가 횟수가 높아 계속 남는 문제가 있어서, 실제 Redis의 LFU는 시간이 지나면 횟수를 줄이는(decay) 방식을 함께 씁니다.</aside>
+</section>

@@ -1,0 +1,19 @@
+<section id="d3" class="dark" style="justify-content:center;">
+<div class="row" style="gap:64px; align-items:center;">
+<p class="bignum">03</p>
+<div class="head">
+<p class="eyebrow">평가 항목 3</p>
+<h2>LRU · TTL · 메모리 관리 흐름</h2>
+<p class="lead">자료구조 여러 개가 “함께” 움직이는 순서를 설명한다</p>
+</div>
+</div>
+<ul class="qlist">
+<li>해시맵 + 이중 연결 리스트가 각각 무슨 역할이고, 왜 둘 다 필요한가</li>
+<li>O(1) LRU = 조회(해시맵) + 갱신(리스트 이동)</li>
+<li>TTL에 힙을 쓴 이유: 가장 빠른 만료를 바로 찾는다</li>
+<li>메모리 초과 시 eviction 흐름 (used_memory 갱신 · LRU 제거 · evicted_keys 증가)</li>
+<li>GET 전체 흐름: TTL 확인 → 삭제 여부 → 값 반환 → LRU 갱신 조건</li>
+</ul>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 항목 3</p><p class="pg"></p></div>
+<aside>[이 항목의 요령] 항목 3은 “순서”를 묻는 질문이 많습니다. 슬라이드의 번호 붙은 단계를 손가락으로 짚어 가며 ①, ②, ③ 순서대로 말하면 됩니다. 각 단계마다 “여기서는 어떤 자료구조를 쓰는지”를 같이 말하면 높은 점수를 받기 쉽습니다.</aside>
+</section>

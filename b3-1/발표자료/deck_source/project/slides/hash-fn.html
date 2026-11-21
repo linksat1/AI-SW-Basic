@@ -1,0 +1,52 @@
+<section id="hash-fn">
+<div class="head">
+<p class="eyebrow">항목 2 · 해시맵 ① 해시 함수</p>
+<h2>해시 함수: 키 이름을 “서랍 번호”로 바꾸는 계산</h2>
+</div>
+<div class="row" style="gap:20px; background:var(--card); border:2px solid var(--line); border-radius:16px; padding:16px 24px;">
+<p class="pill" style="flex-shrink:0;">쉽게 말하면</p>
+<p style="font-size:26px; line-height:1.5;">서랍이 8개 있을 때, 키 이름을 정해진 계산으로 숫자로 바꾸고 <b>8로 나눈 나머지 번호의 서랍</b>에 넣는다. 같은 이름은 언제나 같은 서랍 → 찾을 때도 그 서랍 하나만 열면 된다</p>
+</div>
+<div class="cols">
+<div class="stack" style="gap:16px;">
+<div class="steps" style="gap:14px;">
+<div class="step"><p class="num">1</p><p class="tx"><b>글자를 숫자로</b> ord(): 'a' → 97, 'b' → 98<br><span class="muted">컴퓨터가 글자마다 정해 둔 번호</span></p></div>
+<div class="step"><p class="num">2</p><p class="tx"><b>글자 번호들을 숫자 하나로 합치기</b><br>h = 0에서 시작, 글자마다 h = h × 31 + 글자 번호<br><span class="muted">'a': 0×31+97 = 97 → 'b': 97×31+98 = <b>3105</b></span></p></div>
+<div class="step"><p class="num">3</p><p class="tx"><b>서랍 수로 나눈 나머지</b> 3105 % 8 = <b>1번 서랍</b> (항상 0~7)</p></div>
+</div>
+<p class="code" style="font-size:24px;"><span class="w">for</span> ch <span class="w">in</span> key:<br>&#160;&#160;&#160;&#160;h = (h * 31 + ord(ch)) &amp; 0xFFFFFFFF<br>index = h % self._capacity <span class="c"># 서랍 번호</span></p>
+</div>
+<div class="stack" style="gap:16px;">
+<div class="card hl"><p class="k">글자 순서가 바뀌면 다른 서랍</p><p class="tm">"ab" → 3105 → 3105 % 8 = 1번<br>"ba" → 3135 → 3135 % 8 = 7번</p></div>
+<div class="card"><p class="k">코드 속 두 숫자의 뜻</p><p class="t"><b>× 31</b> 앞 글자일수록 영향이 커져 글자 순서까지 반영. 홀수 · 소수라 고르게 퍼짐<br><b>&amp; 0xFFFFFFFF</b> 숫자가 끝없이 커지지 않게 32비트로 자름</p></div>
+</div>
+</div>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 항목 2</p><p class="pg"></p></div>
+<aside>[이 슬라이드가 설명하는 것] 해시맵이 키를 어느 서랍(버킷)에 넣을지 정하는 ‘해시 함수’를 직접 어떻게 만들었는지입니다. 평가 질문 “직접 설계한 해시 함수가 어떤 입력을 받아 어떤 과정을 거쳐 인덱스를 만드는가”에 대한 답입니다. 입력 = 문자열 키, 과정 = 글자를 숫자로 바꿔 31을 곱하며 누적, 출력 = 서랍 수로 나눈 나머지(인덱스).
+
+[대본] “해시맵은 여러 개의 서랍에 데이터를 나눠 담는 구조입니다. 키를 아무 서랍에나 넣으면 찾을 때 전부 열어봐야 하니까, 키 이름만 보고 서랍 번호를 계산하는 규칙을 정했습니다. 이 규칙이 해시 함수입니다.
+과정은 세 단계입니다. 첫째, 키의 글자를 하나씩 ord()로 숫자로 바꿉니다. 컴퓨터는 글자마다 번호를 정해 두었는데 a는 97, b는 98입니다. 둘째, 앞에서 계산한 값에 31을 곱하고 다음 글자 번호를 더하는 걸 반복해서 큰 수 하나를 만듭니다. "ab"는 97, 그다음 97×31+98로 3105가 됩니다. 셋째, 이 수를 서랍 개수로 나눈 나머지를 서랍 번호로 씁니다. 서랍이 8개면 3105를 8로 나눈 나머지 1, 그래서 1번 서랍입니다.
+같은 키는 언제 계산해도 같은 번호가 나오기 때문에, 나중에 찾을 때도 그 서랍 하나만 열면 됩니다.
+31을 곱하는 이유는 글자의 순서까지 결과에 반영하기 위해서입니다. 같은 글자로 된 "ba"는 3135가 나와서 7번 서랍으로 갑니다.”
+
+[헷갈리기 쉬운 점] ① ‘합친 숫자’는 글자 번호 중 가장 큰 값(98)이 아니라, 글자 번호들을 차례로 합친 결과(3105)입니다. ② 0×31은 일부러 0을 곱하는 게 아니라, 시작값 h가 0이라서 생기는 계산입니다. 규칙은 ‘지금까지의 결과 × 31 + 이번 글자 번호’ 하나뿐이고, 첫 글자 때는 지금까지의 결과가 0이라 첫 글자 번호가 그대로 시작점이 됩니다. 빈 저금통(0)에서 시작해야 넣은 것만 정확히 쌓이는 것과 같습니다.
+
+[질문 대비] “왜 하필 31이에요?” → “홀수이면서 소수라서 곱했을 때 값이 고르게 퍼지고 충돌이 덜 생깁니다. 또 31×i는 (i를 왼쪽으로 5비트 민 값) − i로 빠르게 계산할 수 있습니다. Java의 String.hashCode()도 같은 방식입니다.”
+
+[질문 대비] “& 0xFFFFFFFF는 뭐예요?” → “파이썬 정수는 끝없이 커질 수 있어서, 긴 키를 넣으면 숫자가 계속 커져 계산이 느려집니다. 매번 32비트 범위로 잘라 크기를 일정하게 유지합니다. 같은 키는 항상 같은 값이 나오니 정확성에는 영향이 없습니다.”
+
+[질문 대비] “파이썬 내장 hash()는 왜 안 썼어요?” → “과제가 해시 함수를 직접 설계하라고 했고, 내장 hash()는 문자열의 경우 실행할 때마다 값이 바뀌어서 결과를 설명·재현하기 어렵습니다.”
+
+[실제 코드 전체 — hashmap.py]
+@staticmethod
+def _hash_string(key: str) -> int:
+    h = 0
+    for ch in key:
+        h = (h * 31 + ord(ch)) & 0xFFFFFFFF
+    return h
+
+def _bucket_index(self, key: str) -> int:
+    return self._hash_string(key) % self._capacity
+
+[다음 슬라이드] 13페이지: 서로 다른 키가 같은 서랍 번호로 계산되는 ‘충돌’과 그 해결법(체이닝).</aside>
+</section>

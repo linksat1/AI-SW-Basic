@@ -1,0 +1,37 @@
+<section id="demo-lru" style="gap:28px;">
+<div class="head">
+<p class="eyebrow">항목 1 · 시연 ② — CONFIG SET maxmemory 30 후</p>
+<h2>숫자로 따라가는 LRU 자동 제거</h2>
+</div>
+<div class="easy">
+<p class="pill">쉽게 말하면</p>
+<p class="say">30바이트짜리 가방에 짐을 넣다가 넘치면 <b>가장 오래 안 쓴 짐부터</b> 뺀다. 짐 무게 = 키 바이트 수 + 값 바이트 수</p>
+</div>
+<div class="bars">
+<div class="bar"><p class="lbl">① SET user:1<br>합계 11B</p><p class="seg u1 first" style="width:440px">user:1 · 11B</p></div>
+<div class="bar"><p class="lbl">② SET user:2<br>합계 20B</p><p class="seg u1 first" style="width:440px">user:1 · 11B</p><p class="seg u2" style="width:360px">user:2 · 9B</p></div>
+<div class="bar"><p class="lbl red">③ SET user:3<br>합계 33B &gt; 30</p><p class="seg u1 first" style="width:440px">user:1 · 11B</p><p class="seg u2" style="width:360px">user:2 · 9B</p><p class="seg u3" style="width:520px">user:3 · 13B</p></div>
+<div class="bar"><p class="lbl">④ 맨 뒤 제거<br>합계 22B</p><p class="seg out" style="width:440px">user:1 제거됨</p><p class="seg u2 first" style="width:360px">user:2 · 9B</p><p class="seg u3" style="width:520px">user:3 · 13B</p></div>
+<div class="limit"></div>
+</div>
+<div class="row">
+<p class="pill light mono">INFO memory → used_memory:22 · maxmemory:30 · evicted_keys:1</p>
+<p class="pill light mono">"user:1"(6B) + "Alice"(5B) = 11B</p>
+<p class="small muted">빨간 점선 = 한도 30B</p>
+</div>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 항목 1</p><p class="pg"></p></div>
+<aside>[이 슬라이드가 설명하는 것] 메모리 한도를 걸고 키를 계속 넣었을 때, 가장 오래 안 쓴 키가 자동으로 지워지는 과정을 숫자로 따라가는 시연입니다. 평가 질문 “maxmemory 초과 시 LRU 자동 제거”, “INFO memory 출력 규칙”에 대한 시연입니다.
+
+[시연 명령] CONFIG SET maxmemory 30 → SET user:1 "Alice" → SET user:2 "Bob" → SET user:3 "Charlie" → GET user:1 → INFO memory → KEYS
+
+[그림 읽는 법] 막대 한 줄 = SET을 한 번 할 때마다의 상태. 색 칸 하나 = 키 하나, 칸 길이 = 크기(바이트). 빨간 점선 = 한도 30B. ③에서 점선을 넘었고, ④에서 맨 앞의 user:1(가장 오래 안 쓴 키)이 빠졌습니다.
+
+[용어] used_memory = 저장된 키+값의 바이트 수 합계, maxmemory = 한도, evicted_keys = 지금까지 자동 제거된 키 개수, B = 바이트(영문·숫자 한 글자 = 1바이트).
+
+[대본] “maxmemory를 30바이트로 제한했습니다. used_memory는 키와 값의 바이트 수 합계입니다. user:1과 Alice는 6+5로 11바이트, user:2와 Bob은 9바이트로 합계 20입니다. 여기에 user:3과 Charlie 13바이트를 넣으면 33바이트가 되어 30을 넘습니다.
+그러면 SET 직후에 가장 오래 사용하지 않은 user:1을 지웁니다. 33에서 11을 빼면 22가 되어 30 이하가 되니까 멈춥니다. 그래서 GET user:1은 (nil), INFO memory는 used_memory 22, evicted_keys 1이 나옵니다. 과제 예시와 숫자가 정확히 같습니다.”
+
+[질문 대비] “왜 user:1이 지워졌나요?” → “세 키 중 가장 먼저 들어오고 그 뒤로 한 번도 쓰이지 않아서 사용 순서 줄의 맨 뒤에 있었기 때문입니다. 만약 user:3을 넣기 전에 GET user:1을 했다면 user:1이 맨 앞으로 올라가서 user:2가 대신 지워집니다.” (이 변형을 직접 시연하면 LRU 이해를 확실히 보여줄 수 있습니다. 이때 INFO는 used_memory:24, KEYS는 user:1, user:3)
+
+근거: 제출/results/02_메모리관리_LRU제거.txt</aside>
+</section>

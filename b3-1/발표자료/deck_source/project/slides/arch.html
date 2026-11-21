@@ -1,0 +1,40 @@
+<section id="arch" class="alt" style="gap:28px;">
+<div class="head">
+<p class="eyebrow">전체 구조</p>
+<h2>store.py 안에는 자료구조 4개가 함께 일한다</h2>
+</div>
+<div class="easy">
+<p class="pill">쉽게 말하면</p>
+<p class="say">식당에 비유하면 cli.py는 <b>주문 받는 직원</b>, store.py는 <b>주방장</b>이다. 주방장은 도구 4개(창고 · 줄 · 주소록 · 알람)를 함께 쓴다</p>
+</div>
+<div class="flow">
+<div class="fbox"><p class="k">cli.py · 주문 받는 직원</p><p class="t">입력 해석 → OK / (nil) 같은 형식으로 출력</p></div>
+<x-connector class="farrow" head="end"></x-connector>
+<div class="fbox"><p class="k">store.py · 주방장</p><p class="t">무엇을 저장하고 언제 지울지 규칙만 담당</p></div>
+<x-connector class="farrow" head="end"></x-connector>
+<div class="fbox"><p class="k">주방 도구 3종</p><p class="t">hashmap · linked_list · heap</p></div>
+</div>
+<div class="cols" style="gap:24px;">
+<div class="card rise"><p class="k">창고 · _map (해시맵)</p><p class="tm">키 → 값 + 만료 시각</p></div>
+<div class="card rise d1"><p class="kb">사용 순서 줄 · _lru_list (리스트)</p><p class="tm">맨 앞 = 최근 사용 … 맨 뒤 = 지울 키</p></div>
+<div class="card rise d2"><p class="kb">주소록 · _lru_nodes (해시맵)</p><p class="tm">키 → 줄 안의 칸 위치</p></div>
+<div class="card rise d3"><p class="k">만료 알람 · _ttl_heap (힙)</p><p class="tm">가장 먼저 만료될 키가 맨 위</p></div>
+</div>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 개요</p><p class="pg"></p></div>
+<aside>[이 슬라이드가 설명하는 것] 프로그램 전체가 어떻게 나뉘어 있고, 핵심 엔진(store.py) 안에서 자료구조 4개가 각각 무슨 일을 하는지 보여주는 지도입니다. 평가 중 어떤 질문이 와도 이 그림으로 돌아와서 “지금 말하는 건 이 4개 중 어느 것”이라고 짚으면 설명이 정리돼 보입니다.
+
+[대본] “전체 흐름은 cli.py → store.py → 자료구조 순입니다. 식당에 비유하면 cli.py는 주문을 받고 결과를 전달하는 직원, store.py는 요리 규칙을 아는 주방장입니다. 입력·출력과 규칙을 나눠 둔 것입니다.
+주방장인 store.py는 도구 4개를 씁니다.
+① 창고(_map): 실제 데이터를 담는 해시맵입니다. 키로 값과 만료 시각을 함께 찾습니다.
+② 사용 순서 줄(_lru_list): 이중 연결 리스트입니다. 맨 앞이 가장 최근에 쓴 키, 맨 뒤가 가장 오래 안 쓴 키라서, 메모리가 넘치면 맨 뒤부터 지웁니다.
+③ 주소록(_lru_nodes): ‘이 키의 칸이 줄의 어디에 있는지’를 바로 알려주는 해시맵입니다. 이게 있어야 줄을 처음부터 뒤지지 않아도 됩니다.
+④ 만료 알람(_ttl_heap): (만료 시각, 키)를 넣는 최소 힙입니다. 가장 빨리 만료될 키가 항상 맨 위에 있습니다.”
+
+[기억할 점] 해시맵 클래스는 하나지만 객체는 2개(_map, _lru_nodes)입니다.
+
+[실제 코드 — store.py __init__]
+self._map = HashMap()
+self._lru_list = DoublyLinkedList()
+self._lru_nodes = HashMap()
+self._ttl_heap = MinHeap()</aside>
+</section>

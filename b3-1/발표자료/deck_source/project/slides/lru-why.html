@@ -1,0 +1,49 @@
+<section id="lru-why" style="gap:28px;">
+<div class="head">
+<p class="eyebrow">항목 3 · LRU ①</p>
+<h2>LRU: 해시맵(주소록)과 리스트(줄)가 함께 일한다</h2>
+</div>
+<div class="easy">
+<p class="pill">쉽게 말하면</p>
+<p class="say"><b>LRU = Least Recently Used</b>, 가장 오래 안 쓴 것부터 지우기. 카톡 채팅 목록처럼 <b>대화한 방은 맨 위로</b>, 조용한 방은 맨 아래로 간다. 정리할 땐 맨 아래부터</p>
+</div>
+<div style="position:relative; width:1664px; height:190px;">
+<p class="hn" style="left:100px; top:0px; width:260px;">"user:1" →</p>
+<p class="hn" style="left:420px; top:0px; width:260px;">"user:2" →</p>
+<p class="hn" style="left:740px; top:0px; width:260px;">"user:3" →</p>
+<x-connector class="tline" x1="230" y1="64" x2="870" y2="126" head="end"></x-connector>
+<x-connector class="tline" x1="550" y1="64" x2="550" y2="126" head="end"></x-connector>
+<x-connector class="tline" x1="870" y1="64" x2="230" y2="126" head="end"></x-connector>
+<p class="hn root" style="left:100px; top:126px; width:260px;">user:3</p>
+<p class="hn" style="left:420px; top:126px; width:260px;">user:2</p>
+<p class="hn" style="left:740px; top:126px; width:260px;">user:1</p>
+<x-connector class="tline" x1="360" y1="158" x2="420" y2="158" head="both"></x-connector>
+<x-connector class="tline" x1="680" y1="158" x2="740" y2="158" head="both"></x-connector>
+<p class="small" style="position:absolute; left:1060px; top:8px; width:604px;"><b class="blue">주소록 = 해시맵</b> 키 → 줄 안의 칸 위치</p>
+<p class="small" style="position:absolute; left:1060px; top:134px; width:604px;"><b class="red">줄 = 리스트</b> 맨 앞 = 최근 · 맨 뒤 = 지울 키</p>
+</div>
+<table style="font-size:24px;">
+<tr class="th"><th style="width:24%">이것만 있으면</th><th style="width:34%">할 수 있는 것</th><th>못 하는 것</th></tr>
+<tr><td>리스트(줄)만</td><td>누가 가장 오래됐는지 앎 (맨 뒤)</td><td>user:1이 어디 있는지 처음부터 하나씩 찾아야 함 → 느림</td></tr>
+<tr class="zebra"><td>해시맵(주소록)만</td><td>키로 바로 찾음</td><td>누가 가장 오래됐는지 순서를 모름</td></tr>
+<tr class="hlrow"><td>둘 다</td><td>바로 찾고 + 바로 옮김 → O(1)</td><td>없음</td></tr>
+</table>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 항목 3</p><p class="pg"></p></div>
+<aside>[이 슬라이드가 설명하는 것] LRU를 만들 때 해시맵과 이중 연결 리스트가 각각 무슨 일을 하고, 왜 둘 다 필요한지입니다. 평가 질문 “LRU 구현에서 해시맵 + 이중 연결 리스트가 각각 어떤 역할을 하고 왜 둘 다 필요한가”에 대한 답입니다.
+
+[용어] LRU = Least Recently Used(가장 최근에 쓰이지 않은 것) = 가장 오랫동안 사용하지 않은 키부터 지우는 규칙.
+
+[카톡방 비유] 카톡 채팅 목록은 새 메시지가 오면 그 방이 맨 위로 올라가고, 오래 조용한 방은 맨 아래로 내려갑니다. Mini Redis에서 GET·SET을 하면 그 키가 줄 맨 앞으로 가는 것과 똑같습니다. 방을 정리할 때 맨 아래(가장 오래 대화 없는 방)부터 나가면 LRU입니다. (대화를 가장 적게 한 방부터 나가면 LFU, 24페이지)
+평가 때 한 줄: “카톡방을 정리할 때 최근 대화가 없는 방부터 나가면 LRU, 대화를 가장 적게 한 방부터 나가면 LFU입니다. 제 Mini Redis는 LRU 방식입니다.”
+
+[대본] “LRU는 메모리가 부족할 때 가장 오랫동안 안 쓴 키부터 지우는 규칙입니다. 이걸 하려면 두 가지가 필요합니다. 하나는 ‘누가 최근에 쓰였고 누가 오래됐는지’ 순서, 다른 하나는 ‘특정 키가 그 순서 중 어디에 있는지 바로 찾기’입니다.
+순서는 이중 연결 리스트가 맡습니다. 쓸 때마다 맨 앞으로 옮기니까 맨 뒤가 자연스럽게 가장 오래 안 쓴 키가 됩니다.
+위치 찾기는 해시맵(_lru_nodes)이 맡습니다. 키를 주면 리스트 안의 그 칸을 바로 돌려줍니다.
+리스트만 있으면 user:1이 어디 있는지 처음부터 하나씩 찾아야 해서 느리고, 해시맵만 있으면 누가 가장 오래됐는지 순서를 모릅니다. 그래서 둘을 같은 칸(노드 객체)으로 연결해서 함께 써야 찾기와 옮기기가 모두 O(1)이 됩니다.”
+
+[그림 읽는 법] 위 줄 = 주소록(해시맵), 아래 줄 = 실제 줄(리스트). 화살표가 엇갈리는 이유는 해시맵은 키 순서와 상관없이 저장하고, 리스트는 사용 순서로 줄을 서 있기 때문입니다. 화살표가 ‘이 키는 줄의 이 칸’을 가리킵니다.
+
+[실제 코드 — store.py]
+self._lru_list = DoublyLinkedList()   # 사용 순서: head=최근, tail=오래됨
+self._lru_nodes = HashMap()           # key → 그 key가 있는 Node</aside>
+</section>

@@ -1,0 +1,55 @@
+<section id="chaining" class="alt" style="gap:28px;">
+<div class="head">
+<p class="eyebrow">항목 2 · 해시맵 ② 충돌 해결</p>
+<h2>충돌과 체이닝: 같은 서랍에 오면 줄줄이 매단다</h2>
+</div>
+<div class="easy">
+<p class="pill">쉽게 말하면</p>
+<p class="say">서랍은 8개뿐인데 키는 계속 늘어나니, 서로 다른 키가 <b>같은 서랍 번호</b>를 받는 일(충돌)이 반드시 생긴다. 그때 서랍 안에 줄을 하나 두고 <b>차례로 매달아</b> 둔다</p>
+</div>
+<div class="cols-46">
+<div class="stack tight" style="gap:8px;">
+<p class="small muted">실제 코드로 계산한 결과 · 서랍 8개</p>
+<div class="bucket"><p class="bidx">0</p><p class="none">None (비어 있음)</p></div>
+<div class="bucket"><p class="bidx">1</p><x-connector class="blink" head="end"></x-connector><p class="entry">"ab"</p></div>
+<div class="bucket"><p class="bidx">2</p><x-connector class="blink" head="end"></x-connector><p class="entry">"user:1"</p></div>
+<div class="bucket"><p class="bidx hit">3</p><x-connector class="blink" head="end"></x-connector><p class="entry hit">"user:2"</p><x-connector class="blink" head="both"></x-connector><p class="entry hit">"name"</p><x-connector class="blink" head="both"></x-connector><p class="entry hit">"city"</p></div>
+<div class="bucket"><p class="bidx">4</p><x-connector class="blink" head="end"></x-connector><p class="entry">"user:3"</p></div>
+<div class="bucket"><p class="bidx">5</p><p class="none">None</p></div>
+<div class="bucket"><p class="bidx">6</p><p class="none">None</p></div>
+<div class="bucket"><p class="bidx">7</p><x-connector class="blink" head="end"></x-connector><p class="entry">"age"</p></div>
+<p class="small muted">빨간 줄 = 충돌(세 키 모두 3번) → 해결: 3번 서랍 안에 줄로 이어 셋 다 보관</p>
+</div>
+<div class="stack" style="gap:20px;">
+<p class="small muted">"user:2"를 찾는 법 (_find_node)</p>
+<div class="steps">
+<div class="step"><p class="num">1</p><p class="tx"><b>서랍 번호 계산</b> "user:2" → 3번 서랍</p></div>
+<div class="step"><p class="num">2</p><p class="tx"><b>그 서랍의 줄만</b> 앞에서부터 이름을 하나씩 비교<br><span class="muted">user:2 → name → city</span></p></div>
+<div class="step"><p class="num">3</p><p class="tx"><b>같은 이름을 찾으면</b> 그 값을 돌려준다. 끝까지 없으면 “없는 키”</p></div>
+</div>
+<div class="card hl"><p class="k">서랍 안의 줄 = 10페이지의 이중 연결 리스트</p><p class="t">새로 만들지 않고 재사용(과제 권장). 찾은 칸을 바로 뺄 수 있다. 빈 서랍은 None으로 두고 처음 쓸 때 줄을 만든다</p></div>
+</div>
+</div>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 항목 2</p><p class="pg"></p></div>
+<aside>[이 슬라이드가 설명하는 것] 서로 다른 키가 같은 서랍 번호로 계산되는 ‘충돌’이 무엇이고, 이를 ‘체이닝’으로 어떻게 해결했는지입니다. 평가 질문 “충돌 해결을 체이닝 방식으로 어떻게 구현했는가(버킷 내부 구조 선택 포함)”에 대한 답입니다.
+
+[대본] “서랍 수는 정해져 있는데 키는 계속 늘어나니까, 서로 다른 키가 같은 서랍 번호를 받는 일이 반드시 생깁니다. 이걸 충돌이라고 합니다. 실제로 제 해시 함수로 계산하면 user:2, name, city 세 키가 모두 3번 서랍으로 갑니다.
+해결 방법은 체이닝입니다. 서랍마다 줄을 하나 두고, 같은 서랍에 온 키들을 그 줄에 차례로 매답니다.
+user:2를 찾을 때는 먼저 서랍 번호 3을 계산하고, 3번 서랍의 줄만 앞에서부터 이름을 비교합니다. 전체가 아니라 서랍 하나의 짧은 줄만 보니까 평균적으로 빠릅니다.
+서랍 안의 줄로는 10페이지의 이중 연결 리스트를 그대로 재사용했습니다. 과제에서 권장한 방식이고, 찾은 칸을 remove_node로 바로 뺄 수 있기 때문입니다. 줄에는 키와 값을 묶은 _Entry 객체를 넣고, 새 키는 insert_back으로 줄 맨 뒤에 붙입니다.”
+
+[질문 대비] “체이닝 말고 다른 방법은?” → “오픈 어드레싱(충돌 나면 옆 빈 서랍을 찾아 넣는 방식)이 있습니다. 메모리는 덜 쓰지만 삭제 처리가 까다로워서, 과제 요구대로 체이닝을 택했습니다.”
+[질문 대비] “최악의 경우는?” → “모든 키가 한 서랍에 몰리면 그 줄을 다 봐야 해서 O(n)입니다. 그래서 다음 장의 ‘서랍 2배 늘리기’로 줄을 짧게 유지합니다.”
+
+[실제 코드 — hashmap.py _find_node]
+idx = self._bucket_index(key)
+chain = self._buckets[idx]
+if chain is None: return idx, None
+node = chain.head
+while node is not None:
+    if node.data.key == key: return idx, node
+    node = node.next
+return idx, None
+
+[참고] 슬라이드 숫자는 실제 코드로 계산한 값입니다: ab→1, user:1→2, user:2→3, name→3, city→3, user:3→4, age→7 (서랍 8개 기준).</aside>
+</section>

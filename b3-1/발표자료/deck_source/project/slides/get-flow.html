@@ -1,0 +1,51 @@
+<section id="get-flow" class="alt" style="gap:28px;">
+<div class="head">
+<p class="eyebrow">항목 3 · GET 전체 흐름</p>
+<h2>GET: 살아 있는 키인지 먼저 보고, 돌려줄 때만 기록</h2>
+</div>
+<div class="easy">
+<p class="pill">쉽게 말하면</p>
+<p class="say">유통기한 지난 우유는 꺼내 주지 않고 버린다. 그리고 <b>실제로 건네준 우유만</b> “방금 꺼냄”으로 표시한다</p>
+</div>
+<div class="cols">
+<div class="steps" style="gap:16px;">
+<div class="step"><p class="num b">1</p><p class="tx"><b>전체 청소</b> 힙 맨 위부터 만료된 키 정리</p></div>
+<div class="step"><p class="num b">2</p><p class="tx"><b>이 키, 만료됐나?</b> 그렇다면 지우고 (nil)</p></div>
+<div class="step"><p class="num b">3</p><p class="tx"><b>이 키, 있나?</b> 없으면 (nil)</p></div>
+<div class="step"><p class="num">4</p><p class="tx"><b>“방금 씀” 기록</b> 줄 맨 앞으로 (LRU 갱신)</p></div>
+<div class="step"><p class="num">5</p><p class="tx"><b>값 돌려주기</b> 화면에 "Alice"처럼 출력</p></div>
+</div>
+<div class="stack" style="gap:16px;">
+<table style="font-size:24px;">
+<tr class="th"><th style="width:38%">상황</th><th style="width:28%">결과</th><th>LRU 기록</th></tr>
+<tr class="hlrow"><td>값이 있음</td><td>"Alice"</td><td>함 (맨 앞으로)</td></tr>
+<tr><td>만료돼서 지움</td><td>(nil)</td><td>안 함</td></tr>
+<tr class="zebra"><td>원래 없는 키</td><td>(nil)</td><td>안 함</td></tr>
+</table>
+<div class="card hl"><p class="k">왜 실패하면 기록하지 않나</p><p class="t">건네준 게 없으니 ‘사용’이 아니다. 이미 지운 키를 줄에 다시 세우면 데이터 없는 유령 칸이 생긴다</p></div>
+</div>
+</div>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 항목 3</p><p class="pg"></p></div>
+<aside>[이 슬라이드가 설명하는 것] GET 명령 하나가 처리되는 전체 순서입니다. 평가 질문 “GET 명령어 전체 흐름을 순서대로 설명할 수 있는가(TTL 확인 → 삭제 여부 → 값 반환 → LRU 갱신 조건)”에 대한 답입니다.
+
+[대본] “GET은 다섯 단계입니다.
+① 먼저 힙을 보고 이미 만료된 키들을 정리합니다.
+② 요청한 이 키의 만료 시각이 지났는지 확인합니다. 지났다면 그 자리에서 지우고 (nil)을 돌려줍니다.
+③ 만료는 아니지만 원래 없는 키라면 역시 (nil)입니다.
+④ 값이 실제로 있을 때만 그 키를 줄 맨 앞으로 옮겨 ‘방금 썼다’고 기록합니다.
+⑤ 마지막으로 값을 돌려주고, 화면에는 큰따옴표로 감싸서 출력합니다.
+②와 ③처럼 (nil)을 돌려주는 경우에는 LRU를 건드리지 않습니다. 과제 규칙인 ‘반환이 성공한 경우에만 LRU를 갱신한다, 만료로 삭제된 경우는 갱신하지 않는다’를 코드 순서로 그대로 지킨 것입니다.”
+
+[질문 대비] “①과 ②가 둘 다 필요한가요?” → “①은 힙 기준으로 가장 빨리 만료되는 것부터 여러 키를 정리하는 것이고, ②는 지금 요청한 키 하나를 직접 확인하는 것입니다. ②가 있어서 어떤 경우에도 만료된 값을 돌려주는 일이 없습니다.”
+[질문 대비] “다른 명령도 같은 순서인가요?” → “네. DEL, EXISTS, EXPIRE, TTL 모두 시작할 때 ①②를 먼저 해서 만료된 키를 없는 키로 취급합니다. LRU를 갱신하는 명령은 SET과 GET뿐입니다.”
+
+[실제 코드 — store.py get()]
+self._purge_expired_from_heap()      # 1
+if self._expire_if_needed(key):      # 2
+    return None
+entry = self._map.get(key, None)
+if entry is None:                    # 3
+    return None
+self._touch_lru(key)                 # 4
+return entry.value                   # 5</aside>
+</section>

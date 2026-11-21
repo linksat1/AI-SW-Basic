@@ -1,0 +1,37 @@
+<section id="demo-err" style="gap:28px;">
+<div class="head">
+<p class="eyebrow">항목 1 · 시연 ④</p>
+<h2>에러 4종은 과제 표준 문구와 글자 하나까지 같다</h2>
+</div>
+<div class="easy">
+<p class="pill">쉽게 말하면</p>
+<p class="say">잘못 입력해도 프로그램이 멈추지 않고, <b>정해진 형식의 안내 문구</b>로 무엇이 틀렸는지 알려 준다</p>
+</div>
+<table>
+<tr class="th"><th style="width:20%">상황</th><th style="width:28%">입력 예시</th><th>출력</th></tr>
+<tr><td>없는 명령</td><td>HELLO</td><td>(error) ERR unknown command 'HELLO'</td></tr>
+<tr class="zebra"><td>인자 개수 오류</td><td>GET</td><td>(error) ERR wrong number of arguments for 'GET' command</td></tr>
+<tr><td>숫자 자리에 글자</td><td>CONFIG SET maxmemory abc</td><td>(error) ERR value is not an integer or out of range</td></tr>
+<tr class="zebra"><td>메모리 초과<br>OOM = Out Of Memory</td><td>maxmemory 5에서<br>SET user:9 Alice</td><td>(error) OOM command not allowed when used_memory &gt; 'maxmemory'</td></tr>
+</table>
+<div class="cols3">
+<div class="card"><p class="k">어디서 처리?</p><p class="t">cli.py의 err_ 함수 4개</p></div>
+<div class="card"><p class="k">OOM은 언제?</p><p class="t">키+값 하나가 한도보다 클 때</p></div>
+<div class="card"><p class="k">프로그램이 죽지 않는다</p><p class="t">따옴표 짝이 틀려도 안내만</p></div>
+</div>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 항목 1</p><p class="pg"></p></div>
+<aside>[이 슬라이드가 설명하는 것] 잘못된 입력에 대해 과제가 정한 4가지 에러 문구가 정확히 나오는지 보여주는 시연입니다. 평가 질문 “잘못된 명령/인자/정수 오류/OOM이 표준 형식으로 출력되는가”에 대한 시연입니다.
+
+[용어] 인자 = 명령 뒤에 붙는 값(GET user:1에서 user:1). OOM = Out Of Memory, 메모리 부족.
+
+[시연 명령] HELLO → GET → CONFIG SET maxmemory abc (또는 EXPIRE user:1 abc) → CONFIG SET maxmemory 5 → SET user:9 Alice
+
+[대본] “에러는 과제에서 정한 표준 형식 네 가지를 그대로 따릅니다. 없는 명령은 unknown command, 인자 수가 틀리면 wrong number of arguments, 숫자가 와야 할 자리에 글자가 오면 value is not an integer, 그리고 키+값 하나가 maxmemory보다 크면 OOM 에러입니다.
+문구는 cli.py의 err_ 함수 네 개가 한 곳에서 만들어서, 명령마다 문구가 달라질 일이 없습니다.
+OOM은 ‘저장하기 전에’ 먼저 크기를 검사하기 때문에, 에러가 나도 기존 데이터나 used_memory는 전혀 바뀌지 않습니다.”
+
+[질문 대비] “OOM이랑 LRU 제거는 무슨 차이예요?” → “전체 합계가 넘는 건 오래된 키를 지워서 해결할 수 있으니 LRU 제거를 합니다. 하지만 키 하나 자체가 한도보다 크면 다른 걸 다 지워도 못 넣으니까 OOM으로 거절합니다.”
+
+[참고] CONFIG SET maxmemory -1 처럼 음수도 정수 오류로 처리합니다(0 이상만 허용, 0은 무제한). 따옴표 짝이 안 맞으면 (error) ERR unbalanced quotes in input 이 나오고 프로그램은 계속 실행됩니다.
+근거: 제출/results/04_에러출력_표준3종.txt, 05_OOM_단일엔트리초과.txt, 10_예외처리_엣지케이스.txt</aside>
+</section>

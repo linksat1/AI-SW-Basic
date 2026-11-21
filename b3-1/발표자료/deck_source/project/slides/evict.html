@@ -1,0 +1,37 @@
+<section id="evict" style="gap:28px;">
+<div class="head">
+<p class="eyebrow">항목 3 · 메모리 관리</p>
+<h2>메모리가 넘치면: 줄 맨 뒤부터 하나씩 지운다</h2>
+</div>
+<div class="easy">
+<p class="pill">쉽게 말하면</p>
+<p class="say">SET으로 값을 넣었더니 maxmemory를 넘었다면, <b>가장 오래 안 쓴 키부터</b> 지워서 다시 한도 안으로 맞춘다</p>
+</div>
+<div class="cols-64">
+<div class="steps" style="gap:16px;">
+<div class="step"><p class="num b">1</p><p class="tx"><b>청소</b> 만료된 키를 먼저 정리한다</p></div>
+<div class="step"><p class="num">2</p><p class="tx"><b>크기 재기</b> 키 + 값의 바이트 수. 이것 하나만으로 한도를 넘으면 OOM 에러, 아무것도 바꾸지 않는다</p></div>
+<div class="step"><p class="num">3</p><p class="tx"><b>저장</b> 덮어쓰기면 옛 값 크기를 빼고 → 새 값 저장(TTL 초기화) → used_memory += 크기 → 줄 맨 앞으로</p></div>
+<div class="step"><p class="num">4</p><p class="tx"><b>지우기</b> 한도 이하가 될 때까지 줄 맨 뒤 키 삭제 → used_memory −= 그 크기, evicted_keys += 1</p></div>
+</div>
+<div class="stack" style="gap:16px;">
+<div class="card blueline"><p class="kb">숫자로 보면 (maxmemory 30)</p><p class="tm">20B + user:3 13B = 33B &gt; 30<br>맨 뒤 user:1(11B) 삭제<br>33 − 11 = 22B → 한도 안<br>evicted_keys: 0 → 1</p></div>
+<div class="card hl"><p class="k">끝없이 지우지 않는 이유</p><p class="t">방금 넣은 키는 맨 앞이라 지울 차례가 가장 늦고, 혼자서도 넘치는 키는 2단계에서 이미 거절했다</p></div>
+</div>
+</div>
+<div class="foot"><p class="ft">Mini Redis 평가 대비 · 항목 3</p><p class="pg"></p></div>
+<aside>[이 슬라이드가 설명하는 것] 메모리 한도를 넘었을 때 LRU로 키를 지우는 전체 흐름입니다. 평가 질문 “메모리 초과 시 eviction 흐름을 단계별로 설명할 수 있는가(used_memory 산정·갱신, LRU 제거, evicted_keys 증가 포함)”에 대한 답입니다.
+
+[용어] eviction = 공간을 만들려고 키를 내보내는 것(자동 제거). used_memory = 저장된 모든 키+값의 UTF-8 바이트 수 합계. evicted_keys = 지금까지 자동 제거된 키 개수.
+
+[대본 — 4단계로 짧게] “메모리 초과 처리는 SET 안에서 일어납니다. 첫째, 만료된 키부터 청소합니다. 둘째, 새로 넣을 키와 값의 바이트 수를 재고, 이것 하나만으로 한도를 넘으면 OOM 에러를 내고 아무것도 바꾸지 않습니다. 셋째, 저장합니다. 덮어쓰기면 옛 값 크기를 먼저 빼고, 새 값을 저장한 뒤 used_memory에 크기를 더하고, 방금 쓴 키를 줄 맨 앞으로 옮깁니다. 넷째, 그래도 used_memory가 maxmemory보다 크면 줄 맨 뒤, 즉 가장 오래 안 쓴 키를 하나씩 지우면서 used_memory에서 그 크기를 빼고 evicted_keys를 1씩 올립니다. 한도 이하가 되면 멈춥니다.”
+
+[예시] maxmemory 30에서 user:1(11B), user:2(9B)가 있어 20B인 상태로 user:3(13B)을 넣으면 33B가 되어 넘칩니다. 맨 뒤 user:1을 지우면 22B로 한도 안에 들어오고 evicted_keys는 1이 됩니다.
+
+[코드 순서 그대로(8단계) — store.py set()]
+① _purge_expired_from_heap() ② _expire_if_needed(key) ③ new_entry_size = 바이트(key)+바이트(value), maxmemory>0이고 초과면 OOMError ④ 기존 값이 있으면 used_memory -= 옛 크기 ⑤ _map.put(key, _ValueEntry(value, expire_at=None)) ⑥ used_memory += new_entry_size ⑦ _touch_lru(key) ⑧ _evict_lru_until_under_limit: while maxmemory>0 and used>maxmemory: victim = lru_list.tail.data → _remove_key(victim) → evicted_keys += 1
+_remove_key 하나가 used_memory 빼기 · _map 삭제 · LRU 칸과 주소록 기록 삭제를 모두 해서, DEL·만료·eviction 어디서 지워도 숫자가 어긋나지 않습니다.
+
+[질문 대비] “maxmemory를 지금 사용량보다 작게 바꾸면 바로 지워지나요?” → “아니요. CONFIG SET은 한도 값만 바꾸고, 과제 규칙대로 다음 SET 직후에 지워집니다.” (확인함: used 24일 때 maxmemory 10으로 바꿔도 INFO에 그대로 24)
+[질문 대비] “used_memory는 매번 다시 세나요?” → “아니요. 넣을 때 더하고 지울 때 빼서 계속 유지하므로 O(1)입니다.”</aside>
+</section>

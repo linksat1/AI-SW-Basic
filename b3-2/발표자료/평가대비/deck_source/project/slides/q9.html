@@ -1,0 +1,17 @@
+<section id="q9">
+<div class="tags"><p class="qnum">Q9</p><p class="kind-talk">설명</p></div>
+<h2 style="margin-top:20px">프롬프트 구성과 출력 포맷팅을 어떻게, 왜 나눴나?</h2>
+<div class="two">
+<div style="display:flex;flex-direction:column;gap:16px">
+<div class="card" style="padding:22px 30px"><p class="k">보내기 전 · 부탁</p><p class="t mono">build_user_prompt</p></div>
+<div class="card" style="padding:22px 30px"><p class="k">받은 후 · 검사</p><p class="t mono">normalize → validate → repair → render</p></div>
+<div class="card hot" style="padding:22px 30px"><p class="k">둘이 함께 쓰는 규칙</p><p class="t mono">Template (DESCRIBE · COMMIT · PR)</p></div>
+</div>
+<div class="ans">
+<p class="k">왜</p>
+<ul style="font-size:28px"><li>AI는 지시를 어길 수 있음 → “부탁”과 “검사”를 따로</li><li>규칙은 Template 한 곳 → 질문지와 검사가 어긋나지 않음</li><li>새 형식(commit, pr)은 Template 하나 추가로 끝</li></ul>
+</div>
+</div>
+<div class="say"><p class="say-k">이렇게 답하세요</p><p class="say-t">“질문지를 만드는 부분과 받은 답을 검사 · 정리하는 부분을 나누고, 둘이 같은 Template 규칙을 쓰게 했습니다.”</p></div>
+<aside>Q9, 프롬프트 구성과 출력 포맷팅의 분리입니다. 둘 다 generator.py에 있지만 함수가 나뉘어 있습니다. 보내기 전에는 build_user_prompt가 수정 의도, 파일 목록, diff, 작성 규칙, 출력 형식을 묶어 질문지를 만듭니다. 받은 후에는 네 함수가 차례로 일합니다. normalize가 샵 개수나 별표 불릿 같은 표기를 맞추고, validate가 제목 길이와 섹션, 불릿을 검사하고, repair가 남은 문제를 보정하고, render가 구획을 나눠 화면에 출력합니다. 이렇게 나눈 이유는 AI가 질문지의 지시를 항상 지키지는 않기 때문입니다. 부탁만 하고 검사하지 않으면 형식이 깨진 결과가 그대로 나가고, 검사만 하면 처음부터 엉뚱한 답을 받게 됩니다. 그래서 부탁과 검사를 둘 다 두되, 따로 둡니다. 그리고 명령별 형식, 즉 섹션 이름과 작성 규칙은 Template이라는 설정 하나에 모았습니다. 질문지를 만들 때도, 검사할 때도 같은 Template을 보기 때문에 두 쪽이 어긋날 수 없습니다. 실제로 commit과 pr 명령을 추가할 때 Template 두 개를 더하는 것으로 질문지와 검사가 함께 바뀌었습니다.</aside>
+</section>

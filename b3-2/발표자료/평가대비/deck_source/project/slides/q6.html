@@ -1,0 +1,14 @@
+<section id="q6">
+<div class="tags"><p class="qnum">Q6</p><p class="kind-demo">시연 · 실제 API 필요</p></div>
+<h2 style="margin-top:20px">-max-tokens · -temperature를 바꾸면 차이가 나는가?</h2>
+<table>
+<tr class="head"><th style="width:30%">명령</th><th style="width:36%">확인할 화면</th><th style="width:34%">결과</th></tr>
+<tr><td>pr -max-tokens 16000</td><td>stop_reason=end_turn, 출력 토큰 수</td><td>기준 (끝까지 작성)</td></tr>
+<tr class="band"><td>pr -max-tokens 400</td><td>stop_reason=max_tokens, 잘림 경고</td><td>재현됨: 짧아지거나 잘림 → 재요청 · 보정</td></tr>
+<tr><td>pr -effort high</td><td>출력 토큰 수, 본문 글자 수</td><td>재현됨: 더 깊이 분석</td></tr>
+<tr class="band"><td>pr -temperature 0.2</td><td>잘못된 요청(400) + 빼라는 안내</td><td>재현 불가: 현재 API가 거부</td></tr>
+</table>
+<p class="small" style="margin-top:20px">실제 호출 뒤 “[INFO] 응답 수신: stop_reason=…, 출력 토큰 N개”가 찍혀 숫자로 비교합니다. 스크립트가 본문 글자 수도 계산합니다.</p>
+<div class="say"><p class="say-k">이렇게 답하세요</p><p class="say-t">“max_tokens를 줄이면 잘리는 것이 재현되고, 디테일은 effort로 달라집니다. temperature는 현재 API가 거부해 재현할 수 없고, 도구가 이유를 안내합니다.”</p></div>
+<aside>Q6, 파라미터를 바꾸면 결과가 달라지는지입니다. 이 문항은 실제 API Key가 있어야 시연할 수 있습니다. 네 번 실행해서 비교합니다. 먼저 기본값 max-tokens 16000으로 실행하면 stop_reason이 end_turn, 즉 끝까지 썼다고 나오고 출력 토큰 수가 찍힙니다. 다음으로 max-tokens를 400으로 아주 작게 주면, 최신 모델은 생각하는 양도 이 한도에 포함되기 때문에 답을 쓰다가 한도에 걸립니다. stop_reason이 max_tokens로 나오고 잘림 경고가 뜨며, 섹션이 빠져서 재요청과 보정이 일어나거나 본문이 짧아집니다. 길이 차이가 재현되는 것입니다. 세 번째로 effort를 high로 올리면 AI가 더 깊이 생각해서 출력 토큰 수와 설명의 디테일이 달라집니다. 마지막으로 temperature를 넣어 보면, 현재 Anthropic API 버전은 모든 모델에서 temperature를 받지 않기 때문에 400 잘못된 요청이 돌아옵니다. 도구는 이걸 그냥 실패로 두지 않고 ‘temperature는 지원되지 않으니 빼고 실행하라’는 원인을 알려 줍니다. 그래서 솔직하게 답하면, max_tokens 차이는 재현되고, temperature 차이는 현재 API에서는 재현할 수 없어 같은 역할을 effort로 대신합니다. 정확한 수치는 실행할 때마다 다르므로 화면에 찍힌 숫자로 비교합니다.</aside>
+</section>

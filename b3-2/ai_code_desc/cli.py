@@ -1,7 +1,8 @@
-"""CLI 엔트리포인트: describe 명령의 전체 흐름을 조립한다.
+"""CLI 엔트리포인트: describe / commit / pr 명령의 전체 흐름을 조립한다.
 
 흐름: Git 수집 -> 수정 의도 입력 -> (safe-mode) -> 프롬프트 -> AI 호출(최대 2회)
       -> 파싱/정리 -> 검증 -> (필요 시 재생성 1회 -> 후처리 보정) -> 출력
+세 명령은 흐름이 같고, 출력 템플릿(generator.TEMPLATES)만 다르다.
 """
 
 import argparse
@@ -17,25 +18,28 @@ MAX_API_CALLS = 2
 LARGE_DIFF_LINES = 2000
 BAR_LONG = "=" * 60
 
+COMMANDS = {
+    "describe": "리뷰·발표용 코드 설명(Summary/What Changed/Why It Was Needed/How to Verify)을 생성합니다.",
+    "commit": "커밋 메시지(제목 1줄 + 불릿 본문)를 생성합니다.",
+    "pr": "PR 제목과 본문(Why/What/How to Test) 초안을 생성합니다.",
+}
 
-def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="main.py", description="AI 기반 코드 설명 자동 생성기")
-    parser.add_argument("--version", action="version", version=f"%(prog)s {generator.VERSION}")
-    subparsers = parser.add_subparsers(dest="command", required=True)
 
-    d = subparsers.add_parser("describe", help="Git 변경 사항을 기반으로 코드 설명을 생성합니다.")
+def _add_common_options(d: argparse.ArgumentParser) -> None:
+    """세 명령이 같이 쓰는 옵션. 과제 예시의 한 줄 대시 표기(-model 등)도 함께 받는다."""
     d.add_argument("--intent", "-i", default=None, help="수정 의도/요약 (생략하면 대화식으로 입력)")
     d.add_argument("--no-input", action="store_true", help="대화식 입력을 건너뜁니다.")
     g = d.add_argument_group("AI API 파라미터")
-    g.add_argument("--model", default=ai_client.DEFAULT_MODEL, help=f"모델 ID (기본: {ai_client.DEFAULT_MODEL})")
-    g.add_argument("--max-tokens", type=int, default=ai_client.DEFAULT_MAX_TOKENS,
+    g.add_argument("--model", "-model", default=ai_client.DEFAULT_MODEL,
+                   help=f"모델 ID (기본: {ai_client.DEFAULT_MODEL})")
+    g.add_argument("--max-tokens", "-max-tokens", type=int, default=ai_client.DEFAULT_MAX_TOKENS,
                    help=f"최대 출력 토큰, 사고 토큰 포함 (기본: {ai_client.DEFAULT_MAX_TOKENS})")
-    g.add_argument("--effort", choices=ai_client.EFFORT_LEVELS, default=ai_client.DEFAULT_EFFORT,
+    g.add_argument("--effort", "-effort", choices=ai_client.EFFORT_LEVELS, default=ai_client.DEFAULT_EFFORT,
                    help=f"추론 노력 수준 (기본: {ai_client.DEFAULT_EFFORT})")
-    g.add_argument("--temperature", type=float, default=None,
-                   help="샘플링 온도 (기본: 미전송. 현재 API 버전/기본 모델은 지원하지 않음)")
+    g.add_argument("--temperature", "-temperature", type=float, default=None,
+                   help="샘플링 온도 (기본: 미전송. 현재 API 버전은 모든 모델에서 거부)")
     s = d.add_argument_group("safe-mode / 컨벤션")
-    s.add_argument("--safe-mode", action="store_true", help="민감정보 마스킹 + diff 전송량 제한")
+    s.add_argument("--safe-mode", "-safe-mode", action="store_true", help="민감정보 마스킹 + diff 전송량 제한")
     s.add_argument("--max-files", type=int, default=None, help="safe-mode 전송 최대 파일 수 (기본 10)")
     s.add_argument("--max-diff-lines", type=int, default=None, help="safe-mode 전송 최대 diff 줄 수 (기본 200)")
     s.add_argument("--mask-pattern", action="append", default=[], metavar="REGEX",
@@ -45,6 +49,14 @@ def build_parser() -> argparse.ArgumentParser:
     x = d.add_argument_group("실행 모드")
     x.add_argument("--mock", action="store_true", help="API 호출 없이 데모 응답으로 흐름을 확인합니다.")
     x.add_argument("--dry-run", action="store_true", help="AI로 보낼 프롬프트만 출력하고 종료합니다.")
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="main.py", description="AI 기반 코드 설명·커밋 메시지·PR 초안 생성기")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {generator.VERSION}")
+    subparsers = parser.add_subparsers(dest="command", required=True)
+    for name, help_text in COMMANDS.items():
+        _add_common_options(subparsers.add_parser(name, help=help_text, description=help_text))
     return parser
 
 
@@ -66,6 +78,8 @@ def read_intent(args) -> str:
 
 
 def describe_command(args) -> int:
+    """describe/commit/pr 공통 흐름. args.command로 출력 템플릿을 고른다."""
+    template = generator.TEMPLATES[getattr(args, "command", "describe")]
     try:
         _positive(args.max_tokens, "--max-tokens")
         _positive(args.max_files, "--max-files")
@@ -78,7 +92,7 @@ def describe_command(args) -> int:
         return 1
 
     if not ctx.has_changes:
-        print("[INFO] 변경 사항이 없습니다. 코드 설명을 생성하지 않고 종료합니다.")
+        print(f"[INFO] 변경 사항이 없습니다. {template.noun_obj} 생성하지 않고 종료합니다.")
         return 0
     if not (args.mock or args.dry_run):
         try:
@@ -112,7 +126,8 @@ def describe_command(args) -> int:
         if ctx.diff_line_count > LARGE_DIFF_LINES:
             print(f"[WARN] diff가 {ctx.diff_line_count}줄입니다. 비용/민감정보를 줄이려면 --safe-mode를 권장합니다.")
 
-    prompt = generator.build_user_prompt(ctx.status_text, ctx.files, diff_text, intent, convention)
+    prompt = generator.build_user_prompt(ctx.status_text, ctx.files, diff_text, intent, convention,
+                                         template=template)
     if args.dry_run:
         print("[INFO] dry-run: AI API를 호출하지 않습니다. 전송될 프롬프트는 아래와 같습니다.")
         print(BAR_LONG)
@@ -129,15 +144,15 @@ def describe_command(args) -> int:
             calls += 1
             if args.mock:
                 print(f"[INFO] mock 모드: AI API 대신 데모 응답 사용 ({calls}회차)")
-                raw = generator.generate_mock_response(ctx.files, intent, convention)
+                raw = generator.generate_mock_response(ctx.files, intent, convention, template)
             else:
                 print(f"[INFO] AI API 요청 중... (model={settings.model}, effort={settings.effort}, "
                       f"max_tokens={settings.max_tokens}, {calls}회차)")
                 user_prompt = prompt if feedback is None else generator.build_user_prompt(
-                    ctx.status_text, ctx.files, diff_text, intent, convention, feedback)
+                    ctx.status_text, ctx.files, diff_text, intent, convention, feedback, template)
                 raw = ai_client.call_model(generator.SYSTEM_PROMPT, user_prompt, settings)
-            desc = generator.normalize(generator.parse_title_body(raw))
-            report = generator.validate(desc, convention)
+            desc = generator.normalize(generator.parse_title_body(raw), template)
+            report = generator.validate(desc, convention, template)
             if report.ok:
                 break
             print(f"[WARN] 형식 검증 실패 {len(report.errors)}건: " + " / ".join(report.errors))
@@ -153,14 +168,14 @@ def describe_command(args) -> int:
 
     if not report.ok:
         print("[INFO] 남은 형식 오류를 후처리로 보정합니다.")
-        desc = generator.repair(desc, convention)
-        report = generator.validate(desc, convention)
+        desc = generator.repair(desc, convention, template)
+        report = generator.validate(desc, convention, template)
 
     api_calls = 0 if args.mock else calls
-    print("[DONE] 코드 설명 생성 완료")
+    print(f"[DONE] {template.done}")
     print()
     footer.append(f"[INFO] AI API 호출 횟수: {api_calls}회 (최대 {MAX_API_CALLS}회)")
-    print(generator.render(desc, report, footer))
+    print(generator.render(desc, report, footer, template))
     return 0 if report.ok else 1
 
 
@@ -172,7 +187,7 @@ def main(argv=None) -> int:
             stream.reconfigure(line_buffering=True)
     parser = build_parser()
     args = parser.parse_args(argv)
-    if args.command == "describe":
+    if args.command in COMMANDS:
         return describe_command(args)
     parser.print_help()
     return 2

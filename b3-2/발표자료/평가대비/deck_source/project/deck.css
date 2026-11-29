@@ -1,0 +1,103 @@
+:root {
+  --ink: #16202A;
+  --ink-soft: #4A5866;
+  --paper: #F6F8F5;
+  --paper-2: #E7EFEC;
+  --teal: #0E7C69;
+  --teal-bright: #3FD0B0;
+  --amber: #F2A93B;
+  --amber-soft: #FBEBD0;
+  --amber-ink: #8A5A0B;
+  --red-bright: #F08A7A;
+  --code: #0F161D;
+  --code-text: #D6E2E8;
+  --code-dim: #8FA3AE;
+  --on-dark: #F2F5F3;
+  --on-dark-soft: #B9CBC7;
+}
+
+section {
+  padding: 128px 128px 160px;
+  box-sizing: border-box;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Noto Sans KR', Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+  counter-increment: page;
+}
+section::after {
+  content: counter(page);
+  position: absolute;
+  right: 128px;
+  bottom: 64px;
+  width: 80px;
+  text-align: right;
+  font-size: 24px;
+  color: var(--ink-soft);
+}
+section.dark { background: var(--ink); color: var(--on-dark); }
+section.dark::after { color: var(--on-dark-soft); }
+section.accent { background: var(--teal); color: var(--on-dark); }
+section.accent::after { color: var(--on-dark); }
+
+.eyebrow { font-size: 24px; font-weight: 700; color: var(--teal); letter-spacing: 2px; margin: 0; }
+section.dark .eyebrow { color: var(--teal-bright); }
+section.accent .eyebrow { color: var(--on-dark); }
+h2 { font-size: 56px; font-weight: 700; line-height: 1.2; margin: 12px 0 40px; }
+h3 { font-size: 40px; font-weight: 700; line-height: 1.25; margin: 0; }
+.lead { font-size: 30px; line-height: 1.5; color: var(--ink-soft); margin: 0; }
+.small { font-size: 24px; line-height: 1.45; color: var(--ink-soft); margin: 0; }
+.body { font-size: 30px; line-height: 1.5; margin: 0; }
+.mono { font-family: 'Nanum Gothic Coding', 'Courier New', monospace; }
+
+/* 문항 머리표 */
+.tags { display: flex; gap: 12px; align-items: center; }
+.qnum { font-size: 24px; font-weight: 900; color: var(--paper); background: var(--ink); padding: 6px 18px; border-radius: 999px; margin: 0; }
+.kind-demo { font-size: 24px; font-weight: 700; color: var(--paper); background: var(--teal); padding: 6px 18px; border-radius: 999px; margin: 0; }
+.kind-talk { font-size: 24px; font-weight: 700; color: var(--ink); background: var(--amber); padding: 6px 18px; border-radius: 999px; margin: 0; }
+
+/* 2단 본문 */
+.two { display: grid; grid-template-columns: 1.15fr 1fr; gap: 48px; align-items: start; }
+.ans { display: flex; flex-direction: column; gap: 14px; }
+.ans .k { font-size: 24px; font-weight: 700; color: var(--teal); margin: 0; }
+.ans .one { font-size: 34px; font-weight: 700; line-height: 1.35; margin: 0; }
+.ans ul { margin: 0; padding-left: 32px; font-size: 26px; line-height: 1.5; color: var(--ink-soft); }
+.ans li { margin: 6px 0; }
+
+/* 카드 */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 28px; }
+.grid4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 24px; }
+.card { background: var(--paper-2); border-radius: 20px; padding: 28px 32px; display: flex; flex-direction: column; gap: 10px; }
+.card.hot { background: var(--ink); color: var(--on-dark); }
+.card .k { font-size: 24px; font-weight: 700; color: var(--teal); margin: 0; }
+.card.hot .k { color: var(--teal-bright); }
+.card .t { font-size: 30px; font-weight: 700; margin: 0; line-height: 1.3; }
+.card .num { font-size: 40px; font-weight: 900; color: var(--teal); margin: 0; line-height: 1; }
+.card.hot .num { color: var(--amber); }
+.card .s { font-size: 24px; line-height: 1.45; color: var(--ink-soft); margin: 0; }
+.card.hot .s { color: var(--on-dark-soft); }
+
+/* 이렇게 답하세요 */
+.say { background: var(--amber-soft); border-radius: 20px; padding: 22px 36px; display: flex; flex-direction: column; gap: 6px; margin-top: auto; }
+.say .say-k { font-size: 24px; font-weight: 700; color: var(--amber-ink); margin: 0; }
+.say .say-t { font-size: 28px; line-height: 1.45; margin: 0; color: var(--ink); }
+
+/* 터미널 */
+.term { background: var(--code); border-radius: 20px; padding: 28px 36px; display: flex; flex-direction: column; gap: 2px; }
+.term p { font-family: 'Nanum Gothic Coding', 'Courier New', monospace; font-size: 24px; line-height: 1.5; color: var(--code-text); margin: 0; }
+.term .dim { color: var(--code-dim); }
+.term .amb { color: var(--amber); }
+.term .grn { color: var(--teal-bright); }
+.term .red { color: var(--red-bright); }
+.term .lbl { font-family: 'Noto Sans KR', Arial, sans-serif; color: var(--code-dim); font-size: 24px; }
+
+/* 표 */
+table { width: 100%; font-size: 26px; color: var(--ink); }
+tr.head { background: var(--ink); }
+tr.head th { color: var(--on-dark); font-weight: 700; }
+tr.band { background: var(--paper-2); }
+
+.rise { animation: rise 500ms ease-out both; animation-delay: calc(var(--i, 0) * 110ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }

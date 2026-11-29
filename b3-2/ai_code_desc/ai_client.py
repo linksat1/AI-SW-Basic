@@ -92,6 +92,11 @@ def call_model(system_prompt: str, user_prompt: str, settings: ModelSettings) ->
 
     if response.stop_reason == "refusal":
         raise AIError("모델이 요청을 거절했습니다(refusal). diff 내용을 확인하거나 --safe-mode를 사용하세요.")
+    usage = getattr(response, "usage", None)
+    if usage is not None:
+        # 파라미터(max_tokens, effort)를 바꿨을 때의 차이를 숫자로 비교할 수 있게 사용량을 보여 준다.
+        print(f"[INFO] 응답 수신: stop_reason={response.stop_reason}, "
+              f"입력 토큰 {usage.input_tokens}개, 출력 토큰 {usage.output_tokens}개 (사고 토큰 포함)")
     text = "".join(block.text for block in response.content if getattr(block, "type", None) == "text")
     if not text.strip():
         raise AIError(f"AI 응답에 텍스트가 없습니다 (stop_reason={response.stop_reason}).")

@@ -2,6 +2,13 @@
 
 Git 변경 사항(`git status`, `git diff`)과 작성자의 수정 의도를 AI API(Anthropic Claude)에 전달해,
 리뷰·발표에 바로 쓸 수 있는 **코드 설명 초안**(제목 1줄 + 4개 섹션 본문)을 터미널에 출력하는 Python CLI입니다.
+같은 흐름으로 **커밋 메시지**(`commit`)와 **PR 제목·본문 초안**(`pr`)도 만듭니다.
+
+| 명령 | 만드는 것 | 형식 |
+|---|---|---|
+| `describe` | 리뷰·발표용 코드 설명 | 제목 1줄 + `Summary` / `What Changed` / `Why It Was Needed` / `How to Verify` |
+| `commit` | 커밋 메시지 | 제목 1줄 + 빈 줄 + `- ` 불릿 본문 (섹션 헤더 없음) |
+| `pr` | PR 제목과 본문 | 제목 1줄 + `Why` / `What` / `How to Test` |
 
 ```
 Git 수집 → 수정 의도 입력 → (safe-mode 마스킹/전송 제한) → 프롬프트 구성
@@ -13,14 +20,14 @@ Git 수집 → 수정 의도 입력 → (safe-mode 마스킹/전송 제한) → 
 | 파일 | 역할 |
 |---|---|
 | `main.py` | 엔트리 포인트 |
-| `ai_code_desc/cli.py` | `describe` 명령 흐름, CLI 옵션, 재생성 정책(최대 2회 호출) |
+| `ai_code_desc/cli.py` | `describe`/`commit`/`pr` 명령 흐름, CLI 옵션, 재생성 정책(최대 2회 호출) |
 | `ai_code_desc/git_context.py` | 저장소 루트 확인, `git status`/`git diff` 수집(unstaged + staged + 새 파일) |
 | `ai_code_desc/safe_mode.py` | 민감정보 정규식 마스킹, 파일/줄 수 전송 제한 |
 | `ai_code_desc/ai_client.py` | Messages API 호출, 오류 원인별 메시지 |
 | `ai_code_desc/generator.py` | 프롬프트, 응답 파싱, 형식 정리·검증·후처리, 출력 |
 | `ai_code_desc/convention.py` | 팀 컨벤션 파일 로딩 |
 | `conventions/ai-sw-basic.json` | 이 저장소 커밋 스타일을 분석한 팀 컨벤션 예시 |
-| `tests/test_ai_code_desc.py` | 자동 테스트 27개 |
+| `tests/test_ai_code_desc.py` | 자동 테스트 35개 |
 | `제출/` | 실행 결과 증빙과 보너스 과제 자료 |
 
 ## 1. 설치
@@ -28,7 +35,7 @@ Git 수집 → 수정 의도 입력 → (safe-mode 마스킹/전송 제한) → 
 Python 3.10 이상이 필요합니다.
 
 ```bash
-cd b3-2_추가
+cd b3-2
 python3 -m venv .venv && source .venv/bin/activate   # 선택
 python3 -m pip install -r requirements.txt            # anthropic>=2.3.0
 ```
@@ -52,10 +59,10 @@ export AI_API_KEY="YOUR_KEY"          # 우선 사용
 **Git 저장소의 루트 디렉터리에서** 실행합니다. 하위 폴더에서 실행하면 루트 경로를 알려주고 종료합니다.
 
 ```bash
-# 저장소 루트가 b3-2_추가의 상위(AI-SW-Basic)인 경우
+# 저장소 루트가 b3-2의 상위(AI-SW-Basic)인 경우
 cd /path/to/AI-SW-Basic
-python3 b3-2_추가/main.py describe                       # 수정 의도를 대화식으로 입력
-python3 b3-2_추가/main.py describe --intent "로그인 로직을 수정했고, 세션 처리와 예외 처리를 보완했다."
+python3 b3-2/main.py describe                       # 수정 의도를 대화식으로 입력
+python3 b3-2/main.py describe --intent "로그인 로직을 수정했고, 세션 처리와 예외 처리를 보완했다."
 ```
 
 ### 자주 쓰는 명령
@@ -66,6 +73,9 @@ python3 main.py describe --dry-run --safe-mode          # AI로 보낼 프롬프
 python3 main.py describe --safe-mode --intent "..."     # 권장: 마스킹 + 전송 제한 후 호출
 python3 main.py describe --model claude-sonnet-5-5 --effort medium --max-tokens 8000
 python3 main.py describe --convention conventions/ai-sw-basic.json
+python3 main.py commit --safe-mode --intent "..."       # 커밋 메시지 초안
+python3 main.py pr --safe-mode --intent "..."           # PR 제목·본문 초안 (Why/What/How to Test)
+python3 main.py pr -max-tokens 400 -effort high         # 과제 예시처럼 한 줄 대시 옵션도 사용 가능
 python3 main.py --version
 ```
 
@@ -85,7 +95,10 @@ python3 main.py --version
 | `--mock` | - | API 대신 데모 응답 사용 |
 | `--dry-run` | - | 프롬프트만 출력하고 종료 |
 
-> **temperature 안내**: 현재 Anthropic API 버전(2026-10-21)과 기본 모델 `claude-opus-5-5`는 `temperature`를
+`--model`, `--max-tokens`, `--effort`, `--temperature`, `--safe-mode`는 과제 예시처럼 한 줄 대시(`-model`, `-max-tokens` …)로도 쓸 수 있습니다.
+실제 호출 뒤에는 `[INFO] 응답 수신: stop_reason=…, 출력 토큰 N개`가 출력되어 파라미터를 바꿨을 때의 차이를 숫자로 비교할 수 있습니다.
+
+> **temperature 안내**: 현재 Anthropic API 버전(2026-10-21)에서는 기본 모델을 포함한 모든 모델이 `temperature`를
 > 받지 않고 400 오류를 반환합니다. 그래서 기본값은 "보내지 않음"이고, 결과의 일관성과 깊이는 `--effort`로 조절합니다.
 > `--temperature`를 지정하면 요청에 포함하며, 400 응답이 오면 원인과 함께 옵션을 빼라는 안내를 출력합니다.
 
@@ -121,7 +134,7 @@ feat: 세션 검증과 예외 처리 구조 보완
 ----------------------
 
 --- Validation ---
-[OK] 제목 길이/섹션 헤더/섹션별 불릿 검증 통과
+[OK] 제목 길이/본문 구조/불릿 검증 통과
 [INFO] safe-mode OFF
 [INFO] AI API 호출 횟수: 1회 (최대 2회)
 [NOTE] 생성된 설명은 초안입니다. 내용을 검토한 뒤 적용하세요.
@@ -221,10 +234,14 @@ python3 -B -m unittest discover -s tests -v
 ```
 
 임시 Git 저장소를 만들어 수집, safe-mode, 형식 검증·재생성·보정, 컨벤션, CLI 흐름, SDK 오류 변환을 검사합니다.
+commit/pr 템플릿(PR의 Why/What/How to Test, 커밋의 불릿 본문)과 한 줄 대시 옵션도 검사합니다.
 실제 API는 호출하지 않습니다. SDK 오류 변환 테스트 3개는 `anthropic` 패키지가 설치되어 있을 때만 실행됩니다.
 제출 증빙은 `bash 제출/make_results.sh`로 다시 만들 수 있습니다.
 
+평가질문지 18문항을 순서대로 시연하려면 `bash 시연/평가시연.sh`를 실행합니다(임시 저장소에서 진행, API Key가 없으면 `--mock`).
+문항별 답변은 [시연/평가질문_답변.md](시연/평가질문_답변.md)에 있습니다.
+
 ## 10. GitHub 저장소
 
-이 프로젝트는 [linksat1/AI-SW-Basic](https://github.com/linksat1/AI-SW-Basic) 저장소의 `b3-2_추가/` 폴더에 있습니다.
+이 프로젝트는 [linksat1/AI-SW-Basic](https://github.com/linksat1/AI-SW-Basic) 저장소의 `b3-2/` 폴더에 있습니다.
 도구 자체는 원격 저장소에 아무것도 반영하지 않으며, push는 사용자가 직접 수행합니다.

@@ -252,6 +252,99 @@ class CliTests(RepoTestCase):
             os.chdir(cwd)
 
 
+GOOD_PR = """TITLE: feat: 로그인 입력 검증 추가
+BODY:
+## Why
+- 빈 입력이 로그인에 성공하던 문제가 있었습니다.
+## What
+- app.py의 login()에 검증을 추가했습니다.
+## How to Test
+- `python -c "from app import login; login('')"`가 오류를 내는지 확인합니다.
+"""
+GOOD_COMMIT = """TITLE: feat: 로그인 입력 검증 추가
+BODY:
+- app.py의 login()이 빈 입력을 거부하도록 검증을 추가
+- 빈 입력이 로그인에 성공하던 문제 해결
+"""
+
+
+class CommitPrFormatTests(unittest.TestCase):
+    conv = Convention()
+
+    def check(self, raw, template):
+        desc = generator.normalize(generator.parse_title_body(raw), template)
+        return desc, generator.validate(desc, self.conv, template)
+
+    def test_pr_sections_why_what_how_to_test(self):
+        desc, report = self.check(GOOD_PR, generator.PR)
+        self.assertTrue(report.ok, report.errors)
+        bad = GOOD_PR.replace("## How to Test\n- `python", "## How to Test\n설명만 있음 `python")
+        _, report = self.check(bad.replace("## What\n", ""), generator.PR)
+        self.assertTrue(any("'What'" in e for e in report.errors))
+        self.assertTrue(any("How to Test" in e and "불릿" in e for e in report.errors))
+
+    def test_commit_title_and_bullet_body(self):
+        desc, report = self.check(GOOD_COMMIT, generator.COMMIT)
+        self.assertTrue(report.ok, report.errors)
+        _, report = self.check("TITLE: feat: x\nBODY:\n## Summary\n문장만\n", generator.COMMIT)
+        self.assertTrue(any("섹션 헤더" in e for e in report.errors))
+        self.assertTrue(any("불릿" in e for e in report.errors))
+        fixed = generator.repair(generator.Description("t" * 90, "## Summary\n문장만"), self.conv, generator.COMMIT)
+        self.assertTrue(generator.validate(fixed, self.conv, generator.COMMIT).ok)
+
+    def test_prompt_uses_template(self):
+        prompt = generator.build_user_prompt("", ["app.py"], "+x", "의도", self.conv, template=generator.PR)
+        for text in ("Pull Request", "## Why", "## What", "## How to Test"):
+            self.assertIn(text, prompt)
+        self.assertNotIn("## Summary", prompt)
+
+
+class CommitPrCliTests(RepoTestCase):
+    def change(self):
+        Path(self.repo, "app.py").write_text("def login(u):\n    return bool(u)\n", encoding="utf-8")
+
+    def test_commit_mock(self):
+        self.change()
+        out = self.run_cli("commit", "--mock", "--intent", "로그인 검증 추가")
+        self.assertEqual(out.returncode, 0, out.stderr)
+        for text in ("--- Commit Message ---", "feat: 로그인 검증 추가", "- `app.py` 변경", "[OK]",
+                     "커밋 메시지 생성 완료"):
+            self.assertIn(text, out.stdout)
+
+    def test_pr_mock(self):
+        self.change()
+        out = self.run_cli("pr", "--mock", "--intent", "로그인 검증 추가")
+        self.assertEqual(out.returncode, 0, out.stderr)
+        for text in ("--- PR Title ---", "--- PR Body ---", "## Why", "## What", "## How to Test", "[OK]"):
+            self.assertIn(text, out.stdout)
+
+    def test_no_changes_and_missing_key_for_new_commands(self):
+        for cmd in ("commit", "pr"):
+            self.assertIn("변경 사항이 없습니다", self.run_cli(cmd, "--mock").stdout)
+        self.change()
+        out = self.run_cli("pr", "--no-input")
+        self.assertEqual(out.returncode, 1)
+        self.assertIn("AI_API_KEY 환경변수가 설정되지 않았습니다", out.stderr)
+
+    def test_single_dash_options(self):
+        args = cli.build_parser().parse_args(["pr", "-max-tokens", "300", "-temperature", "0.9", "-model", "m"])
+        self.assertEqual((args.command, args.max_tokens, args.temperature, args.model), ("pr", 300, 0.9, "m"))
+
+    def test_pr_regenerates_with_pr_template(self):
+        self.change()
+        args = cli.build_parser().parse_args(["pr", "--intent", "x"])
+        cwd = os.getcwd()
+        os.chdir(self.repo)
+        try:
+            with patch.object(ai_client, "ensure_ready"), \
+                 patch.object(ai_client, "call_model", side_effect=[GOOD, GOOD_PR]) as call:
+                self.assertEqual(cli.describe_command(args), 0)
+            self.assertEqual(call.call_count, 2)
+            self.assertIn("'Why' 섹션 헤더가 없습니다", call.call_args_list[1].args[1])
+        finally:
+            os.chdir(cwd)
+
+
 @unittest.skipIf(anthropic is None, "anthropic 패키지 미설치")
 class ApiErrorTests(unittest.TestCase):
     """SDK 예외가 원인을 담은 AIError로 바뀌는지 확인한다(네트워크 미사용)."""

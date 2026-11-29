@@ -1,0 +1,17 @@
+<section id="q8">
+<div class="tags"><p class="qnum">Q8</p><p class="kind-talk">설명</p></div>
+<h2 style="margin-top:20px">Git 수집과 AI 호출을 왜 분리했나?</h2>
+<div class="two">
+<div style="display:flex;flex-direction:column;gap:16px">
+<div class="card" style="padding:22px 30px"><p class="t mono">git_context.py</p><p class="s">git status · git diff 실행, 루트 확인 (1단계)</p></div>
+<div class="card" style="padding:22px 30px"><p class="t mono">safe_mode.py</p><p class="s">둘 사이에 끼워 넣는 비밀값 가리기 (3단계)</p></div>
+<div class="card hot" style="padding:22px 30px"><p class="t mono">ai_client.py</p><p class="s">Claude 호출, 오류 해석 (4단계)</p></div>
+</div>
+<div class="ans">
+<p class="k">이유 3가지</p>
+<ul style="font-size:28px"><li><b>테스트:</b> AI 없이 수집만, 수집 없이 호출만 검사 → 테스트 35개가 AI를 한 번도 안 부름</li><li><b>오류 구분:</b> Git 문제(루트 아님, 변경 없음)와 AI 문제(401, 429)가 섞이지 않음</li><li><b>교체 · 확장:</b> 다른 AI로 바꿀 때 ai_client.py만, 중간에 안전 모드를 끼울 자리</li></ul>
+</div>
+</div>
+<div class="say"><p class="say-k">이렇게 답하세요</p><p class="say-t">“하는 일이 달라서 나눴습니다. 덕분에 따로 테스트하고, 오류 원인을 구분하고, 한쪽만 바꿀 수 있습니다.”</p></div>
+<aside>Q8, 수집과 호출을 왜 나눴는지입니다. Git 변경 수집은 git_context.py, AI 호출은 ai_client.py가 맡습니다. 회사로 치면 자료 조사 담당과 외부 연락 담당을 나눈 것입니다. 이유는 세 가지입니다. 첫째, 테스트하기 쉽습니다. 수집 기능은 임시 Git 저장소만 있으면 AI 없이 검사할 수 있고, AI 호출 부분은 가짜 응답으로 바꿔 끼워 검사할 수 있습니다. 그래서 자동 테스트 35개가 실제 AI를 한 번도 부르지 않고 비용 없이 돌아갑니다. 둘째, 오류 원인을 정확히 구분할 수 있습니다. 루트가 아니다, 변경이 없다 같은 Git 문제와, 키가 틀렸다, 요청이 많다 같은 AI 문제가 서로 다른 곳에서 나기 때문에 사용자에게 정확한 원인을 알려 줄 수 있습니다. 셋째, 바꾸기와 넓히기가 쉽습니다. 나중에 다른 AI 회사로 바꿔도 ai_client.py만 고치면 되고, 수집과 호출 사이가 나뉘어 있어서 안전 모드처럼 보내기 전에 거치는 단계를 끼워 넣을 수 있었습니다. 시연 스크립트는 두 파일의 함수 목록을 띄워 이 분리를 보여 줍니다.</aside>
+</section>

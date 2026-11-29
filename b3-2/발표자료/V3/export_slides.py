@@ -1,4 +1,4 @@
-"""평가대비 발표자료(deck_source)를 PDF와 PPTX로 내보내는 스크립트.
+"""V3(평가대비) 발표자료(deck_source)를 PDF와 PPTX로 내보내는 스크립트.
 
 - PDF: 슬라이드 HTML을 Chrome headless로 인쇄 (글자 선택 가능)
 - PPTX: 슬라이드마다 Chrome 스크린샷을 한 장씩 넣고, <aside> 발표자 노트를 노트로 넣음
@@ -17,8 +17,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SRC = HERE / "deck_source" / "project"
-OUT_PDF = HERE / "AI코드설명도우미_평가질문_답변시연.pdf"
-OUT_PPTX = HERE / "AI코드설명도우미_평가질문_답변시연.pptx"
+OUT_PDF = HERE / "AI코드설명도우미_평가질문_답변시연_V3.pdf"
+OUT_PPTX = HERE / "AI코드설명도우미_평가질문_답변시연_V3.pptx"
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 # Slides 런타임이 해 주던 일을 브라우저에서 흉내 내는 보조 CSS

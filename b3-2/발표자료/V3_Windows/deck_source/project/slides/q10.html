@@ -1,0 +1,21 @@
+<section id="q10">
+<div class="tags"><p class="qnum">Q10</p><p class="kind-talk">설명</p></div>
+<h2 style="margin-top:20px">API 파라미터를 왜 CLI 옵션으로 만들었나?</h2>
+<div class="two">
+<div class="term">
+<p class="dim"># 코드 수정 없이 명령만 바꿔 실험</p>
+<p class="amb">$ python main.py pr -max-tokens 400</p>
+<p class="amb">$ python main.py pr -effort high</p>
+<p class="amb">$ python main.py pr -model claude-sonnet-5-5</p>
+<p class="dim"># 매 실행 로그에 설정이 남음</p>
+<p>[INFO] AI API 요청 중... (model=claude-opus-5-5,</p>
+<p>&#160;&#160;effort=low, max_tokens=16000, 1회차)</p>
+</div>
+<div class="ans">
+<p class="k">이유</p>
+<ul style="font-size:28px"><li><b>재현성:</b> 같은 명령 = 같은 설정, 로그에 설정이 기록됨</li><li><b>실험 용이성:</b> 코드를 안 고치고 값만 바꿔 비교 (Q6)</li><li><b>기본값:</b> 안 써도 동작 (opus-5-5 · 16000 · low)</li></ul>
+</div>
+</div>
+<div class="say"><p class="say-k">이렇게 답하세요</p><p class="say-t">“같은 설정으로 다시 돌릴 수 있고(재현성), 코드 수정 없이 값만 바꿔 비교할 수 있어서(실험) 옵션으로 만들었습니다.”</p></div>
+<aside>Q10, 파라미터를 왜 CLI 옵션으로 만들었는지입니다. 핵심 단어는 재현성과 실험 용이성입니다. 재현성은 같은 조건이면 같은 방식으로 다시 돌릴 수 있다는 뜻입니다. 설정이 코드 안에 숨어 있으면 누가 어떤 값으로 돌렸는지 알기 어렵지만, 명령에 드러나 있으면 같은 명령을 다시 치면 됩니다. 게다가 실행할 때마다 ‘AI API 요청 중’ 로그에 model, effort, max_tokens 값이 찍혀서, 나중에 결과를 보고 어떤 설정이었는지 확인할 수 있습니다. 실험 용이성은 코드를 고치지 않고 값만 바꿔 비교할 수 있다는 뜻입니다. Q6에서 max-tokens를 16000과 400으로, effort를 low와 high로 바꿔 비교한 것이 바로 이 덕분입니다. 그리고 옵션마다 기본값을 둬서, 처음 쓰는 사람은 아무 옵션 없이 실행해도 됩니다. 과제 예시처럼 -model, -max-tokens처럼 대시 하나로 써도 동작합니다.</aside>
+</section>

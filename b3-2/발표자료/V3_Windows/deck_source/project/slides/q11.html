@@ -1,0 +1,14 @@
+<section id="q11">
+<div class="tags"><p class="qnum">Q11</p><p class="kind-talk">설명</p></div>
+<h2 style="margin-top:20px">오류 처리를 어떻게, 왜 그렇게 했나?</h2>
+<div class="grid2">
+<div class="card"><p class="k">① 보내기 전 점검 (비용 0원)</p><ul style="margin:0;padding-left:32px;font-size:26px;line-height:1.5;color:var(--ink-soft)"><li>저장소 루트에서 실행했나?</li><li>바뀐 것이 있나?</li><li>API Key와 라이브러리가 있나?</li></ul></div>
+<div class="card hot"><p class="k">② 보낸 뒤 원인별 한 줄 안내</p><ul style="margin:0;padding-left:32px;font-size:26px;line-height:1.5;color:var(--on-dark-soft)"><li>401 키 · 403 권한 · 404 모델 · 429 한도</li><li>400 요청 형식 · 5xx 서버 · 시간 초과 · 연결</li><li>일시적 오류는 SDK가 2번 자동 재시도</li></ul></div>
+</div>
+<div class="ans" style="margin-top:28px">
+<p class="k">왜</p>
+<p class="body">처음 버전은 수십 줄 영어 traceback으로 멈춰 초보자가 고칠 수 없었습니다. 지금은 <b>원인 + 해결 방법</b>을 한 줄로, exit code 1과 AI 호출 횟수까지 남깁니다.</p>
+</div>
+<div class="say"><p class="say-k">이렇게 답하세요</p><p class="say-t">“공짜로 확인할 수 있는 것은 보내기 전에 막고, 보낸 뒤의 실패는 SDK 예외를 종류별로 받아 원인과 해결 방법을 알려 줍니다.”</p></div>
+<aside>Q11, 오류 처리입니다. 두 단계로 나눠 설명하면 됩니다. 첫 번째는 보내기 전 점검입니다. 저장소 루트에서 실행했는지, 바뀐 것이 있는지, API Key와 라이브러리가 있는지를 AI를 부르기 전에 내 컴퓨터에서 확인합니다. 여기서 걸리면 요청이 나가지 않으니 돈도 시간도 들지 않습니다. 두 번째는 보낸 뒤의 실패입니다. ai_client.py에서 SDK가 주는 예외를 종류별로 따로 받습니다. 401은 키가 틀림, 403은 권한 없음, 404는 모델 이름 오류, 429는 요청 한도, 400은 요청 형식 오류로 temperature를 넣었으면 빼라고 안내합니다. 500번대 서버 오류, 시간 초과, 네트워크 연결 실패도 각각 다른 메시지를 냅니다. 서버 혼잡처럼 일시적인 오류는 SDK가 자동으로 두 번까지 다시 시도합니다. 왜 이렇게 했냐면, 처음 버전은 오류가 나면 traceback이라는 수십 줄짜리 영어 오류를 내며 멈춰서 무엇을 고쳐야 할지 알 수 없었기 때문입니다. 지금은 원인과 해결 방법을 한 줄로 보여 주고, exit code 1로 실패를 알리고, AI를 몇 번 불렀는지도 남겨 비용이 나갔는지 알 수 있게 했습니다. 잘못된 키로 실제 API를 불러 401 메시지가 나오는 것은 제출 폴더 results 04번에 증빙이 있습니다.</aside>
+</section>

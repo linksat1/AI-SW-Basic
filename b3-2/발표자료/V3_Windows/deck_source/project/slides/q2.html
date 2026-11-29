@@ -1,0 +1,25 @@
+<section id="q2">
+<div class="tags"><p class="qnum">Q2</p><p class="kind-demo">시연</p></div>
+<h2 style="margin-top:20px">PR 생성 명령 → PR 제목과 본문 초안 출력</h2>
+<div class="two">
+<div class="term">
+<p class="amb">$ python main.py pr --safe-mode --intent "…"</p>
+<p class="dim">--- PR Title --- (21자)</p>
+<p class="amb">feat: 세션 검증과 예외 처리 보완</p>
+<p class="dim">--- PR Body ---</p>
+<p class="grn">## Why</p>
+<p>- 빈 사용자로도 세션이 만들어졌음</p>
+<p class="grn">## What</p>
+<p>- session.py: SessionError, 검증 추가</p>
+<p class="grn">## How to Test</p>
+<p>- create_session("")이 오류를 내는지 확인</p>
+</div>
+<div class="ans">
+<p class="k">한 줄 답</p>
+<p class="one">네. 제목과 본문을 구획으로 나눠 GitHub PR 화면에 그대로 붙여 넣을 수 있게 출력합니다</p>
+<ul><li>PR을 실제로 만들지는 않음 (과제 제약: 초안 출력까지)</li><li>commit과 같은 흐름, 결과 모양만 다름</li><li>본문 구조는 Q5에서 자세히</li></ul>
+</div>
+</div>
+<div class="say"><p class="say-k">이렇게 답하세요</p><p class="say-t">“pr 명령은 PR 제목과 Why · What · How to Test 본문을 나눠 출력하고, 실제 PR 생성은 하지 않습니다.”</p></div>
+<aside>Q2, PR 초안 생성입니다. 같은 저장소에서 pr 명령을 실행합니다. 결과는 두 구획으로 나뉩니다. PR Title 구획에는 제목 한 줄과 글자 수가, PR Body 구획에는 Why, What, How to Test 세 섹션이 나옵니다. GitHub에서 PR을 만들 때 제목 칸과 본문 칸이 따로 있기 때문에, 구획을 나눠 두면 각각 복사해 붙여 넣기 쉽습니다. 과제 제약에 따라 도구는 GitHub에 PR을 실제로 만들거나 push하지 않고, 초안을 터미널에 보여 주는 데서 멈춥니다. 내부적으로는 commit, describe와 완전히 같은 흐름이고, 질문지에 들어가는 출력 형식과 검사 규칙만 PR용으로 바뀝니다. 화면 문장은 예시입니다.</aside>
+</section>

@@ -1,0 +1,27 @@
+<section id="q17">
+<div class="tags"><p class="qnum">Q17</p><p class="kind-demo">시연 + 설명</p></div>
+<h2 style="margin-top:20px">git diff 속 민감정보: 언제 생기고, 어떻게 막나?</h2>
+<div class="two">
+<div style="display:flex;flex-direction:column;gap:14px">
+<div class="term">
+<p class="lbl">pr --dry-run (안전 모드 OFF)</p>
+<p class="amb">+API_KEY = "sk-ant-api03-abcd…"</p>
+<p class="amb">+ADMIN_EMAIL = "admin@example.com"</p>
+</div>
+<div class="term">
+<p class="lbl">pr --dry-run --safe-mode (ON)</p>
+<p class="grn">+API_KEY = "[MASKED_ANTHROPIC_KEY]"</p>
+<p class="grn">+ADMIN_EMAIL = "[MASKED_EMAIL]"</p>
+</div>
+<p class="small">화면의 키와 연락처는 시연용 가짜 값</p>
+</div>
+<div class="ans">
+<p class="k">생기는 상황</p>
+<p class="small" style="font-size:26px">설정 파일에 키를 직접 적음 · 테스트 데이터에 실제 이메일·전화번호 · .env를 실수로 add</p>
+<p class="k" style="margin-top:8px">막는 방법</p>
+<ul><li>키는 환경변수에만, .env는 .gitignore</li><li>--safe-mode: 가리기 + 최대 10개 파일 · 200줄</li><li>--dry-run으로 먼저 확인, --mask-pattern으로 추가</li></ul>
+</div>
+</div>
+<div class="say"><p class="say-k">이렇게 답하세요</p><p class="say-t">“키는 환경변수에만 두고, diff는 --safe-mode로 가리고 줄여서 보내며, --dry-run으로 보낼 내용을 먼저 확인합니다.”</p></div>
+<aside>Q17, 민감정보입니다. 먼저 언제 생기는지입니다. 개발하다 보면 설정 파일에 API Key를 직접 적거나, 테스트 데이터에 실제 이메일이나 전화번호를 넣거나, 비밀값이 든 .env 파일을 실수로 git add하는 일이 생깁니다. 그러면 그 값이 git diff에 들어가고, 그대로 AI에 보내면 AI 회사 서버로 나갑니다. 시연에서는 config.py에 가짜 키, 이메일, 전화번호를 넣어 두고, pr --dry-run으로 보낼 질문지를 두 번 보여 줍니다. 안전 모드를 끄면 값이 그대로 들어가고, --safe-mode를 켜면 MASKED로 바뀌는 것을 비교합니다. 막는 방법은 다섯 가지입니다. 첫째, 키는 코드가 아니라 환경변수에만 두고, .env 파일은 .gitignore로 커밋되지 않게 합니다. 둘째, --safe-mode로 키, 토큰, 비밀번호, 이메일, 전화번호를 정규표현식으로 찾아 가리고, 최대 10개 파일, 200줄까지만 보냅니다. 셋째, --dry-run으로 실제로 보낼 내용을 비용 없이 먼저 눈으로 확인합니다. 넷째, 회사 고유 번호처럼 정해진 모양이 있으면 --mask-pattern으로 규칙을 추가합니다. 다섯째, 수정 의도와 파일 이름은 가리지 않으니 거기에 민감정보를 쓰지 않습니다.</aside>
+</section>

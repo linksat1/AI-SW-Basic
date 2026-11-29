@@ -10,7 +10,7 @@
 <p class="small" style="background:var(--teal);color:var(--paper);padding:4px 18px;border-radius:999px;font-weight:700">6 출력</p>
 </div>
 <div class="grid3">
-<div class="card hot rise" style="--i:0"><p class="num">4</p><p class="t">AI 호출</p><p class="k">질문지를 보낸다</p><ul style="color:var(--on-dark-soft)"><li>의도 · 파일 · diff + 규칙 · 형식</li><li>역할: “지어내지 마라”</li><li>유일하게 인터넷을 쓰는 단계</li><li>--dry-run · --mock은 연습용 (AI에 안 보냄)</li></ul><p class="small mono" style="color:var(--teal-bright)">[INFO] AI API 요청 중...<br>담당: generator · ai_client</p></div>
+<div class="card hot rise" style="--i:0"><p class="num">4</p><p class="t">AI 호출</p><p class="k">질문지를 보낸다</p><ul style="color:var(--on-dark-soft)"><li>의도 · 파일 · diff + 규칙 · 형식</li><li>역할: “지어내지 마라”</li><li>유일하게 인터넷을 쓰는 단계</li><li>--dry-run · --mock은 연습용<br>(AI에 안 보냄)</li></ul><p class="small mono" style="color:var(--teal-bright)">[INFO] AI API 요청 중...<br>담당: generator · ai_client</p></div>
 <div class="card rise" style="--i:1"><p class="num">5</p><p class="t">검증</p><p class="k">양식대로 썼나?</p><ul><li>제목 72자 이하?</li><li>4칸 모두? 칸마다 불릿?</li><li>틀리면 딱 1회만 재요청</li><li>그래도 틀리면 프로그램이 보정</li></ul><p class="small mono" style="color:var(--teal)">[WARN] 형식 검증 실패 …<br>담당: generator.py</p></div>
 <div class="card rise" style="--i:2"><p class="num">6</p><p class="t">출력</p><p class="k">복사해서 쓰면 된다</p><ul><li>제목 1줄 + 4칸 본문</li><li>검증 결과, AI 호출 횟수</li><li>마지막 줄: “초안입니다” 안내</li></ul><p class="small mono" style="color:var(--teal)">[DONE] 코드 설명 생성 완료<br>담당: generator.py</p></div>
 </div>

@@ -1,0 +1,27 @@
+<section id="flow">
+<p class="eyebrow">② 프로그램이 하는 일 · 6단계 (1/2)</p>
+<h2>1~3단계: AI에 보내기 전에 준비하기</h2>
+<div class="row" style="gap:12px;margin:-12px 0 28px">
+<p class="small" style="background:var(--teal);color:var(--paper);padding:4px 18px;border-radius:999px;font-weight:700">1 수집</p>
+<p class="small" style="background:var(--teal);color:var(--paper);padding:4px 18px;border-radius:999px;font-weight:700">2 의도 입력</p>
+<p class="small" style="background:var(--teal);color:var(--paper);padding:4px 18px;border-radius:999px;font-weight:700">3 안전 모드</p>
+<p class="small" style="background:var(--paper-2);padding:4px 18px;border-radius:999px">4 AI 호출</p>
+<p class="small" style="background:var(--paper-2);padding:4px 18px;border-radius:999px">5 검증</p>
+<p class="small" style="background:var(--paper-2);padding:4px 18px;border-radius:999px">6 출력</p>
+</div>
+<div class="grid3">
+<div class="card rise" style="--i:0"><p class="num">1</p><p class="t">수집</p><p class="k">무엇이 바뀌었나?</p><ul><li>git status → 바뀐 파일 목록</li><li>git diff → 바뀐 줄</li><li>바뀐 게 없으면 여기서 종료</li><li>API Key가 없으면 여기서 멈춤</li></ul><p class="small mono" style="color:var(--teal)">[INFO] Git status 수집 완료<br>담당: git_context.py</p></div>
+<div class="card rise" style="--i:1"><p class="num">2</p><p class="t">의도 입력</p><p class="k">왜 고쳤나?</p><ul><li>--intent "…"로 미리 적기</li><li>생략하면 프로그램이 물어봄</li><li>Enter만 누르면 건너뜀</li></ul><p class="small mono" style="color:var(--teal)">[INFO] 사용자 입력 수집 완료<br>담당: cli.py</p></div>
+<div class="card rise" style="--i:2"><p class="num">3</p><p class="t">안전 모드</p><p class="k">보내면 안 되는 건 없나?</p><ul><li>키 · 비밀번호 · 이메일 가리기</li><li>최대 10개 파일, 200줄만</li><li>끄면 diff 전체를 전송</li></ul><p class="small mono" style="color:var(--teal)">[INFO] safe-mode ON<br>담당: safe_mode.py</p></div>
+</div>
+<p class="body" style="margin-top:28px"><b>여기까지는 내 컴퓨터 안에서만</b> 일어납니다. 아직 AI에는 아무것도 보내지 않았습니다.</p>
+<aside>사용자가 하는 일은 describe 명령 한 줄을 치는 것뿐입니다. 그 뒤에서 여섯 단계가 순서대로 자동 진행됩니다. 이 장에서는 AI에 보내기 전 준비 단계인 1~3단계를 봅니다.
+
+1단계, 수집입니다. ‘무엇이 바뀌었나’를 알아냅니다. 프로그램이 Git 명령을 직접 실행해서, git status로 바뀐 파일 목록을, git diff로 바뀐 줄을 모읍니다. git add 하기 전과 후의 변경, 새로 만든 파일까지 모두 포함합니다. 이때 세 가지를 같이 점검합니다. Git 저장소 맨 위 폴더에서 실행했는지, 바뀐 것이 있는지, API Key가 있는지입니다. 바뀐 것이 없으면 ‘변경 사항이 없습니다’를 보여 주고 여기서 끝나고, 키가 없으면 AI에 보내기 전에 멈춥니다. 화면에는 ‘Git status 수집 완료, 2개 파일 변경 감지’처럼 찍힙니다. 담당 파일은 git_context.py입니다.
+
+2단계, 의도 입력입니다. 코드만 보면 무엇이 바뀌었는지는 알 수 있어도 왜 바꿨는지는 알기 어렵습니다. 그래서 사람이 한 문장으로 알려 줍니다. 명령에 --intent로 미리 적어도 되고, 빼면 프로그램이 ‘수정 의도를 입력하세요’라고 물어봅니다. Enter만 누르면 건너뜁니다.
+
+3단계, 안전 모드입니다. ‘보내면 안 되는 것은 없나’를 확인합니다. --safe-mode를 켜면 AI에 보내기 전에 API Key, 비밀번호, 이메일, 전화번호를 MASKED로 가리고, 최대 10개 파일, 200줄까지만 보냅니다. 끄면 diff 전체를 보내고, diff가 너무 크면 안전 모드를 켜라고 경고합니다. 담당은 safe_mode.py입니다.
+
+여기까지는 모두 내 컴퓨터 안에서만 일어나는 일이고, 아직 AI에는 아무것도 보내지 않았습니다. 다음 장에서 실제로 보내는 단계를 보겠습니다.</aside>
+</section>

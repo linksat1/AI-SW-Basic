@@ -1,0 +1,17 @@
+<section id="q13">
+<div class="tags"><p class="qnum">Q13</p><p class="kind-talk">설명</p></div>
+<h2 style="margin-top:20px">max_tokens의 영향과 값을 정한 기준은?</h2>
+<div class="two">
+<div style="display:flex;flex-direction:column;gap:16px">
+<div class="card"><p class="k">영향</p><p class="t">답의 최대 길이(상한). 넘으면 중간에 잘림</p><p class="s">최신 모델은 답하기 전 “생각하는 양”도 포함</p></div>
+<div class="card hot"><p class="k">기본값</p><p class="num">16000</p><p class="s">512처럼 작게 두면 본문이 잘림</p></div>
+</div>
+<div class="ans">
+<p class="k">기준 3가지</p>
+<ul style="font-size:28px"><li>생각 토큰까지 포함해도 잘리지 않을 만큼 넉넉하게</li><li>스트리밍 없이 한 번에 받는 요청에 권장되는 수준</li><li>비용은 실제로 쓴 만큼만 → 상한을 넉넉히 둬도 손해 없음</li></ul>
+<p class="small">설명문 길이는 max_tokens가 아니라 프롬프트 규칙(제목 50자, 불릿 1~3개)으로 조절</p>
+</div>
+</div>
+<div class="say"><p class="say-k">이렇게 답하세요</p><p class="say-t">“max_tokens는 잘리는 지점입니다. 생각 토큰까지 포함되므로 16000으로 넉넉히 두고, 길이는 프롬프트 규칙으로 조절합니다.”</p></div>
+<aside>Q13, max_tokens입니다. 토큰은 AI가 글을 세는 단위이고, max_tokens는 답의 최대 길이, 즉 상한입니다. 답이 이 한도에 닿으면 문장 중간이라도 잘립니다. 중요한 점은 최신 모델은 답을 쓰기 전에 먼저 생각하는데, 그 생각하는 양도 이 한도에 포함된다는 것입니다. 그래서 예전처럼 512 정도로 작게 잡으면 생각하는 데 한도를 다 써서 본문이 잘립니다. Q6에서 400으로 줄였을 때 잘리는 것이 바로 이것입니다. 기본값을 16000으로 정한 기준은 세 가지입니다. 첫째, 생각 토큰까지 포함해도 설명문이 잘리지 않을 만큼 넉넉합니다. 둘째, 이 도구는 스트리밍 없이 답을 한 번에 받는데, 그런 요청에서 권장되는 수준입니다. 더 크게 잡으면 응답 시간이 길어져 스트리밍이 필요해집니다. 셋째, 비용은 상한이 아니라 실제로 쓴 토큰만큼만 나가므로 넉넉히 둬도 손해가 없습니다. 그리고 설명문의 길이는 max_tokens로 줄이지 않고, 프롬프트 규칙, 즉 제목 50자 권장과 섹션당 불릿 1~3개로 조절합니다. 잘라서 짧게 만드는 게 아니라 짧게 쓰도록 부탁하는 것입니다.</aside>
+</section>

@@ -1,0 +1,16 @@
+<section id="summary1">
+<p class="eyebrow">18문항 한 줄 답 (1/2)</p>
+<h2>시연 문항: 화면으로 증명</h2>
+<table style="font-size:24px">
+<tr class="head"><th style="width:10%">문항</th><th style="width:90%">한 줄 답</th></tr>
+<tr><td>Q1</td><td>루트에서 commit → 제목 · 빈 줄 · 불릿 본문의 커밋 메시지 출력 (하위 폴더는 막힘)</td></tr>
+<tr class="band"><td>Q2</td><td>pr → PR Title과 PR Body를 구획으로 나눠 출력, 실제 PR 생성은 안 함</td></tr>
+<tr><td>Q3</td><td>호출 전에 키 확인 → 없으면 설정 예시와 함께 오류, exit code 1, 비용 0원</td></tr>
+<tr class="band"><td>Q4</td><td>git status가 비면 “변경 사항이 없습니다” 안내 후 정상 종료, AI 안 부름</td></tr>
+<tr><td>Q5</td><td>Why · What · How to Test와 불릿을 요청하고 검사 → 어기면 재요청 · 보정</td></tr>
+<tr class="band"><td>Q6</td><td>max-tokens를 줄이면 잘림이 재현, 디테일은 effort로, temperature는 현재 API가 거부</td></tr>
+<tr><td>Q7</td><td>제목 50/72자, 본문 구조, 불릿 조건을 검사해 Validation에 [OK]/[WARN]/[FAIL]</td></tr>
+<tr class="band"><td>Q17</td><td>키는 환경변수, diff는 --safe-mode로 가리고 줄이기, --dry-run으로 먼저 확인</td></tr>
+</table>
+<aside>마지막으로 18문항의 한 줄 답을 두 장에 정리했습니다. 이 장은 시연 문항 8개입니다. 평가 직전에 이 표만 읽어도 무엇을 보여 줘야 하는지 떠올릴 수 있습니다. Q1은 루트에서 commit을 실행하면 Git 형식 그대로의 커밋 메시지가 나오는 것, Q2는 pr이 제목과 본문을 나눠 보여 주는 것, Q3은 키가 없으면 보내기 전에 오류로 끝나는 것, Q4는 변경이 없으면 안내만 하고 끝나는 것입니다. Q5는 PR 본문의 세 섹션과 불릿을 요청하고 검사하는 것, Q6은 max-tokens를 줄이면 잘리고 effort로 디테일이 바뀌지만 temperature는 현재 API가 거부한다는 것, Q7은 Validation 구획의 검사 결과입니다. Q17은 키는 환경변수, diff는 안전 모드, 그리고 dry-run으로 먼저 확인하는 것입니다.</aside>
+</section>

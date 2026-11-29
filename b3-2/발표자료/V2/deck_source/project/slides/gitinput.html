@@ -1,0 +1,33 @@
+<section id="gitinput">
+<p class="goal-tag">과제 목표 ③</p>
+<h2 style="margin-top:20px">Git 명령 결과가 그대로 AI의 자료가 됩니다</h2>
+<div style="display:grid;grid-template-columns:1fr 96px 1fr;gap:24px;align-items:center">
+<div style="display:flex;flex-direction:column;gap:16px">
+<div class="card" style="padding:22px 30px;gap:4px"><p class="t mono" style="font-size:24px">git status --porcelain</p><p class="small">바뀐 파일 목록 (프로그램이 읽기 쉬운 형식)</p></div>
+<div class="card" style="padding:22px 30px;gap:4px"><p class="t mono" style="font-size:24px">git diff  /  git diff --cached</p><p class="small">고친 줄 (git add 전과 후 모두)</p></div>
+<div class="card" style="padding:22px 30px;gap:4px"><p class="t mono" style="font-size:24px">git diff --no-index</p><p class="small">새로 만든 파일의 내용</p></div>
+</div>
+<x-shape kind="arrow-right" style="background:var(--teal);width:96px;height:48px"></x-shape>
+<div class="term" style="gap:2px">
+<p class="dim">질문지 (user 프롬프트)</p>
+<p class="amb">## 수정 의도 (작성자 입력)</p>
+<p class="grn">## 변경 파일 목록 (git status)</p>
+<p class="grn">## git status --porcelain</p>
+<p class="grn">## git diff</p>
+<p class="amb">## 작성 규칙</p>
+<p class="amb">## 출력 형식 (TITLE / BODY)</p>
+</div>
+</div>
+<div class="say"><p class="say-k">이렇게 설명하세요</p><p class="say-t">“Python이 Git 명령을 대신 실행해 출력 글자를 받고, 그 글자를 질문지의 정해진 칸에 붙여 넣습니다.”</p></div>
+<aside>과제 목표 3번, Git 결과를 프로그램 입력으로 연결하는 방법입니다.
+
+사람은 터미널에 git 명령을 직접 치지만, 이 도구는 Python이 subprocess라는 기능으로 git 명령을 대신 실행하고, 화면에 나올 글자를 문자열로 받아 옵니다. 한글 파일 이름이 깨지지 않도록 옵션도 함께 줍니다. 담당 파일은 git_context.py입니다.
+
+왼쪽 세 칸이 실행하는 명령입니다. 첫째, git status --porcelain은 바뀐 파일 목록을 프로그램이 읽기 쉬운 형식으로 줍니다. 한 줄에 파일 하나씩, 앞에 M은 수정, 물음표 두 개는 새 파일처럼 상태 기호가 붙습니다. 이 목록으로 변경 파일 수를 세고, 하나도 없으면 ‘변경 사항이 없습니다’를 보여 주고 끝냅니다. 둘째, git diff는 아직 git add하지 않은 변경을, git diff --cached는 git add한 변경을 줍니다. 둘 다 모아야 빠짐이 없습니다. 셋째, 새로 만든 파일은 Git이 아직 추적하지 않아서 보통 git diff에 나오지 않습니다. 그래서 --no-index 옵션으로 빈 파일과 비교해 내용 전체를 더하기 줄로 얻습니다.
+
+이렇게 모은 글자를 오른쪽 질문지의 정해진 칸에 그대로 붙입니다. 초록색 칸, 즉 변경 파일 목록, git status, git diff가 Git에서 온 자료이고, 노란색 칸인 수정 의도, 작성 규칙, 출력 형식은 사용자와 프로그램이 채웁니다. 안전 모드를 켜면 diff를 붙이기 전에 비밀값을 가리고 양을 줄입니다.
+
+이 방식의 장점은 사람이 복사해 붙일 필요 없이 실제로 바뀐 내용이 빠짐없이 AI에 전달된다는 점입니다. 그리고 ‘로그인 로직 수정, 세션 검증 강화’ 같은 의도가 함께 들어가면, 코드만 보고 추측할 때보다 설명이 훨씬 정확해집니다.
+
+과제 제약에 따라 Git은 status와 diff 범위만 쓰고, push나 PR 생성 같은 원격 작업은 하지 않습니다.</aside>
+</section>

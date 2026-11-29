@@ -1,0 +1,335 @@
+cspag5955@c3r6s1 AI-SW-Basic % ls    
+AI-SW-과정소개.pdf                      b2-1_가계부_done                        b5-1_SQL_done                           B7-2_챗봇고도화
+b1-1                                    b3-1_Mini Redis                         b6-1_web_infra_done                     README.md
+b1-2 웹구축                             b3-2                                    b6-2_Git & PR_done
+b1-2_리룩스트러블슈팅                   b3-2_miniGit_done                       b6-3_연결웹
+b1-2_codex_리룩스트러블슈팅             b4-1_홈피_done                          B7-1_챗봇
+cspag5955@c3r6s1 AI-SW-Basic % cd b3-2
+cspag5955@c3r6s1 b3-2 % clear
+cspag5955@c3r6s1 b3-2 % python3.12 -m venv .venv
+cspag5955@c3r6s1 b3-2 % .venv/bin/python^A-m^Apip^Ainstall^A-r^Arequirements.txt
+zsh: no such file or directory: .venv/bin/python^A-m^Apip^Ainstall^A-r^Arequirements.txt
+cspag5955@c3r6s1 b3-2 % ls
+과제                            제출                            최종검수결과.md                 main.py                         tests
+발표자료                        평가질문지                      ai_code_desc                    README.md
+시연                            평가질문_설명자료.md            conventions                     requirements.txt
+cspag5955@c3r6s1 b3-2 % ls -a
+과제                            평가질문지                      .gitignore                      conventions                     tests
+발표자료                        평가질문_설명자료.md            최종검수결과.md                 main.py
+시연                            .                               .venv                           README.md
+제출                            ..                              ai_code_desc                    requirements.txt
+cspag5955@c3r6s1 b3-2 % .venv/bin/python -m pip install -r requiremenets.txt    
+
+[notice] A new release of pip is available: 26.0 -> 26.3
+[notice] To update, run: /Users/cspag5955/AI-SW-Basic/b3-2/.venv/bin/python -m pip install --upgrade pip
+ERROR: Could not open requirements file: [Errno 2] No such file or directory: 'requiremenets.txt'
+cspag5955@c3r6s1 b3-2 % .venv/bin/python -m pip install -r requirements.txt 
+Requirement already satisfied: anthropic>=2.3.0 in ./.venv/lib/python3.12/site-packages (from -r requirements.txt (line 1)) (2.14.0)
+Requirement already satisfied: anyio<5,>=4.1.0 in ./.venv/lib/python3.12/site-packages (from anthropic>=2.3.0->-r requirements.txt (line 1)) (4.16.0)
+Requirement already satisfied: docstring-parser<1,>=0.15 in ./.venv/lib/python3.12/site-packages (from anthropic>=2.3.0->-r requirements.txt (line 1)) (0.18.0)
+Requirement already satisfied: httpx2<3,>=2.0.0 in ./.venv/lib/python3.12/site-packages (from anthropic>=2.3.0->-r requirements.txt (line 1)) (2.16.2)
+Requirement already satisfied: jiter<1,>=0.4.0 in ./.venv/lib/python3.12/site-packages (from anthropic>=2.3.0->-r requirements.txt (line 1)) (0.19.0)
+Requirement already satisfied: opentelemetry-api<2,>=1.1.0 in ./.venv/lib/python3.12/site-packages (from anthropic>=2.3.0->-r requirements.txt (line 1)) (1.45.2)
+Requirement already satisfied: pydantic<3,>=1.10.0 in ./.venv/lib/python3.12/site-packages (from anthropic>=2.3.0->-r requirements.txt (line 1)) (2.14.4)
+Requirement already satisfied: sniffio<2,>=1 in ./.venv/lib/python3.12/site-packages (from anthropic>=2.3.0->-r requirements.txt (line 1)) (1.3.1)
+Requirement already satisfied: typing-extensions<5,>=4.14 in ./.venv/lib/python3.12/site-packages (from anthropic>=2.3.0->-r requirements.txt (line 1)) (4.16.0)
+Requirement already satisfied: idna>=2.8 in ./.venv/lib/python3.12/site-packages (from anyio<5,>=4.1.0->anthropic>=2.3.0->-r requirements.txt (line 1)) (3.20)
+Requirement already satisfied: httpcore2==2.16.2 in ./.venv/lib/python3.12/site-packages (from httpx2<3,>=2.0.0->anthropic>=2.3.0->-r requirements.txt (line 1)) (2.16.2)
+Requirement already satisfied: truststore>=0.10 in ./.venv/lib/python3.12/site-packages (from httpx2<3,>=2.0.0->anthropic>=2.3.0->-r requirements.txt (line 1)) (0.10.5)
+Requirement already satisfied: h11>=0.16 in ./.venv/lib/python3.12/site-packages (from httpcore2==2.16.2->httpx2<3,>=2.0.0->anthropic>=2.3.0->-r requirements.txt (line 1)) (0.16.0)
+Requirement already satisfied: annotated-types>=0.6.0 in ./.venv/lib/python3.12/site-packages (from pydantic<3,>=1.10.0->anthropic>=2.3.0->-r requirements.txt (line 1)) (0.8.0)
+Requirement already satisfied: pydantic-core==2.50.5 in ./.venv/lib/python3.12/site-packages (from pydantic<3,>=1.10.0->anthropic>=2.3.0->-r requirements.txt (line 1)) (2.50.5)
+Requirement already satisfied: typing-inspection>=0.4.4 in ./.venv/lib/python3.12/site-packages (from pydantic<3,>=1.10.0->anthropic>=2.3.0->-r requirements.txt (line 1)) (0.4.5)
+
+[notice] A new release of pip is available: 26.0 -> 26.3
+[notice] To update, run: /Users/cspag5955/AI-SW-Basic/b3-2/.venv/bin/python -m pip install --upgrade pip
+cspag5955@c3r6s1 b3-2 % .venv/bin/python -B -m unittest discover -s tests
+........[INFO] Git status 수집 완료: 1개 파일 변경 감지
+[INFO] Git diff 수집 완료: 9줄
+[INFO] 컨벤션: 기본 컨벤션 (Conventional Commits) (내장 기본값)
+[INFO] 사용자 입력 수집 완료: 수정 의도 1자
+[INFO] safe-mode OFF: diff 전체를 전송합니다.
+[INFO] AI API 요청 중... (model=claude-opus-5-5, effort=low, max_tokens=16000, 1회차)
+[WARN] 형식 검증 실패 3건: 'What Changed' 섹션 헤더가 없습니다. / 'Why It Was Needed' 섹션 헤더가 없습니다. / 'How to Verify' 섹션 헤더가 없습니다.
+[INFO] 검증 오류를 피드백으로 넣어 1회 재생성합니다.
+[INFO] AI API 요청 중... (model=claude-opus-5-5, effort=low, max_tokens=16000, 2회차)
+[DONE] 코드 설명 생성 완료
+
+--- Description Title --- (18자)
+feat: 로그인 입력 검증 추가
+
+--- Description Body ---
+## Summary
+- 빈 사용자 입력을 거부합니다.
+## What Changed
+- app.py의 login()에 검증을 추가했습니다.
+## Why It Was Needed
+- 빈 입력이 로그인에 성공하던 문제를 막습니다.
+## How to Verify
+- login("")이 ValueError를 내는지 확인합니다.
+----------------------
+
+--- Validation ---
+[OK] 제목 길이/본문 구조/불릿 검증 통과
+[INFO] safe-mode OFF
+[INFO] AI API 호출 횟수: 2회 (최대 2회)
+[NOTE] 생성된 설명은 초안입니다. 내용을 검토한 뒤 적용하세요.
+.[INFO] Git status 수집 완료: 1개 파일 변경 감지
+[INFO] Git diff 수집 완료: 9줄
+[INFO] 컨벤션: 기본 컨벤션 (Conventional Commits) (내장 기본값)
+[INFO] 사용자 입력 수집 완료: 수정 의도 1자
+[INFO] safe-mode OFF: diff 전체를 전송합니다.
+[INFO] AI API 요청 중... (model=claude-opus-5-5, effort=low, max_tokens=16000, 1회차)
+[WARN] 형식 검증 실패 3건: 'What Changed' 섹션 헤더가 없습니다. / 'Why It Was Needed' 섹션 헤더가 없습니다. / 'How to Verify' 섹션 헤더가 없습니다.
+[INFO] 검증 오류를 피드백으로 넣어 1회 재생성합니다.
+[INFO] AI API 요청 중... (model=claude-opus-5-5, effort=low, max_tokens=16000, 2회차)
+[WARN] 형식 검증 실패 3건: 'What Changed' 섹션 헤더가 없습니다. / 'Why It Was Needed' 섹션 헤더가 없습니다. / 'How to Verify' 섹션 헤더가 없습니다.
+[INFO] 남은 형식 오류를 후처리로 보정합니다.
+[DONE] 코드 설명 생성 완료
+
+--- Description Title --- (7자)
+feat: x
+
+--- Description Body ---
+## Summary
+- a
+
+## What Changed
+- (AI 응답에 없던 항목입니다. 검토 후 직접 작성하세요.)
+
+## Why It Was Needed
+- (AI 응답에 없던 항목입니다. 검토 후 직접 작성하세요.)
+
+## How to Verify
+- (AI 응답에 없던 항목입니다. 검토 후 직접 작성하세요.)
+----------------------
+
+--- Validation ---
+[OK] 제목 길이/본문 구조/불릿 검증 통과
+[INFO] safe-mode OFF
+[INFO] AI API 호출 횟수: 2회 (최대 2회)
+[NOTE] 생성된 설명은 초안입니다. 내용을 검토한 뒤 적용하세요.
+....[INFO] Git status 수집 완료: 1개 파일 변경 감지
+[INFO] Git diff 수집 완료: 8줄
+[INFO] 컨벤션: 기본 컨벤션 (Conventional Commits) (내장 기본값)
+[INFO] 사용자 입력 수집 완료: 수정 의도 1자
+[INFO] safe-mode OFF: diff 전체를 전송합니다.
+[INFO] AI API 요청 중... (model=claude-opus-5-5, effort=low, max_tokens=16000, 1회차)
+[WARN] 형식 검증 실패 3건: 'Why' 섹션 헤더가 없습니다. / 'What' 섹션 헤더가 없습니다. / 'How to Test' 섹션 헤더가 없습니다.
+[INFO] 검증 오류를 피드백으로 넣어 1회 재생성합니다.
+[INFO] AI API 요청 중... (model=claude-opus-5-5, effort=low, max_tokens=16000, 2회차)
+[DONE] PR 초안 생성 완료
+
+--- PR Title --- (18자)
+feat: 로그인 입력 검증 추가
+
+--- PR Body ---
+## Why
+- 빈 입력이 로그인에 성공하던 문제가 있었습니다.
+## What
+- app.py의 login()에 검증을 추가했습니다.
+## How to Test
+- `python -c "from app import login; login('')"`가 오류를 내는지 확인합니다.
+----------------------
+
+--- Validation ---
+[OK] 제목 길이/본문 구조/불릿 검증 통과
+[INFO] safe-mode OFF
+[INFO] AI API 호출 횟수: 2회 (최대 2회)
+[NOTE] 생성된 PR 제목과 본문은 초안입니다. 내용을 검토한 뒤 PR에 붙여 넣으세요.
+......................
+----------------------------------------------------------------------
+Ran 35 tests in 3.157s
+
+OK
+cspag5955@c3r6s1 b3-2 % read -s sk-cody-live-jvB-YNMxyajua4f2WJ7XSF-nP9rCQWF7FjEGsXuJsfc && export sk-cody-live-jvB-YNMxyajua4f2WJ7XSF-nP9rCQWF7FjEGsXuJsfc
+cspag5955@c3r6s1 b3-2 % read -s [REDACTED] && export [REDACTED]
+cspag5955@c3r6s1 b3-2 % read -s AI_API_KEY && export AI_API_KEY
+cspag5955@c3r6s1 b3-2 % python main.py --help 
+usage: main.py [-h] [--version] {describe,commit,pr} ...
+
+AI 기반 코드 설명·커밋 메시지·PR 초안 생성기
+
+positional arguments:
+  {describe,commit,pr}
+    describe            리뷰·발표용 코드 설명(Summary/What Changed/Why It Was Needed/How to Verify)을 생성합니다.
+    commit              커밋 메시지(제목 1줄 + 불릿 본문)를 생성합니다.
+    pr                  PR 제목과 본문(Why/What/How to Test) 초안을 생성합니다.
+
+options:
+  -h, --help            show this help message and exit
+  --version             show program's version number and exit
+cspag5955@c3r6s1 b3-2 % python main.py commit --safe-mode --intent "test"
+[ERROR] 프로젝트 루트 디렉터리에서 실행하세요. (저장소 루트: /Users/cspag5955/AI-SW-Basic)
+cspag5955@c3r6s1 b3-2 % cd..
+zsh: command not found: cd..
+cspag5955@c3r6s1 b3-2 % cd
+cspag5955@c3r6s1 ~ % cd /Users/cspag5955/AI-SW-Basic
+cspag5955@c3r6s1 AI-SW-Basic % b3-2/.venv/bin/python b3-2/main.py commit --safe-mode --intent "test"
+
+[INFO] Git status 수집 완료: 123개 파일 변경 감지
+[INFO] Git diff 수집 완료: 14112줄
+[INFO] 컨벤션: 기본 컨벤션 (Conventional Commits) (내장 기본값)
+[INFO] 사용자 입력 수집 완료: 수정 의도 4자
+[INFO] safe-mode ON: 마스킹: secret_assignment x2 | 파일 10/123개 전송 | diff 200/14112줄 전송
+[INFO] AI API 요청 중... (model=claude-opus-5-5, effort=low, max_tokens=16000, 1회차)
+[INFO] 응답 수신: stop_reason=end_turn, 입력 토큰 11215개, 출력 토큰 167개 (사고 토큰 포함)
+[DONE] 커밋 메시지 생성 완료
+
+--- Commit Message --- (제목 38자)
+chore: b3-1 폴더를 b3-1_Mini Redis로 이름 변경
+
+- b3-1/ 하위 파일을 삭제하고 같은 구성으로 b3-1_Mini Redis/에 추가
+- 대상: mini_redis 소스, 발표자료, 제출 실행결과, 평가 문서
+- 내용 변경 여부와 이름 변경 이유는 확인 필요 (diff 일부만 제공됨)
+----------------------
+
+--- Validation ---
+[OK] 제목 길이/본문 구조/불릿 검증 통과
+[INFO] safe-mode ON | 마스킹: secret_assignment x2 | 파일 10/123개 전송 | diff 200/14112줄 전송
+[INFO] AI API 호출 횟수: 1회 (최대 2회)
+[NOTE] 생성된 커밋 메시지는 초안입니다. 내용을 검토한 뒤 git commit에 사용하세요.
+cspag5955@c3r6s1 AI-SW-Basic % b3-2/.venv/bin/python b3-2/main.py pr --safe-mode --intent "test.."  
+
+[INFO] Git status 수집 완료: 123개 파일 변경 감지
+[INFO] Git diff 수집 완료: 14112줄
+[INFO] 컨벤션: 기본 컨벤션 (Conventional Commits) (내장 기본값)
+[INFO] 사용자 입력 수집 완료: 수정 의도 6자
+[INFO] safe-mode ON: 마스킹: secret_assignment x2 | 파일 10/123개 전송 | diff 200/14112줄 전송
+[INFO] AI API 요청 중... (model=claude-opus-5-5, effort=low, max_tokens=16000, 1회차)
+[INFO] 응답 수신: stop_reason=end_turn, 입력 토큰 11222개, 출력 토큰 759개 (사고 토큰 포함)
+[DONE] PR 초안 생성 완료
+
+--- PR Title --- (37자)
+chore: b3-1 폴더를 'b3-1_Mini Redis'로 이동
+
+--- PR Body ---
+## Why
+- 수정 의도가 'test..'로만 적혀 있어 이동 배경은 작성자 확인이 필요합니다.
+- git status에 따르면 `b3-1/` 아래 파일 62개가 삭제(D)되었고, 같은 이름의 파일이 `b3-1_Mini Redis/` 아래에 미추적(??) 상태로 추가되었습니다. 폴더 이름 변경으로 보입니다.
+
+## What
+- `b3-1/` 전체(`mini_redis/` 소스, `발표자료/`, `제출/results/`, 각종 문서)를 `b3-1_Mini Redis/`로 옮겼습니다. 파일 구성은 같습니다.
+- 내용이 바뀌었는지는 확인이 필요합니다. 전송된 diff는 일부(123개 중 10개 파일, 14112줄 중 200줄)이고 삭제분만 보이며, 새 경로 파일은 미추적 상태라 diff가 없습니다.
+- 목록에서 `b3-1/평가_반가희.html`이 두 번 나오지만 새 경로에는 한 번만 있습니다. 중복 항목인지, 누락된 파일인지 확인이 필요합니다.
+
+## How to Test
+- `git add -A` 후 `git status`에서 각 파일이 `renamed: b3-1/... -> b3-1_Mini Redis/...`로 잡히는지 확인합니다. 커밋 전 스테이징이 필요합니다.
+- `git diff --cached -M --stat`으로 이름만 바뀌고 내용 변경이 없는지(유사도 100%) 확인합니다.
+- `cd "b3-1_Mini Redis" && python3 -m mini_redis`로 실행한 뒤 `SET a 1` → `GET a` → `exit`가 정상 동작하는지 확인합니다. 폴더 이름에 공백이 있으므로 경로를 따옴표로 감싸야 합니다. README의 `cd b3-1` 안내도 새 경로에 맞게 고쳐야 합니다.
+----------------------
+
+--- Validation ---
+[OK] 제목 길이/본문 구조/불릿 검증 통과
+[INFO] safe-mode ON | 마스킹: secret_assignment x2 | 파일 10/123개 전송 | diff 200/14112줄 전송
+[INFO] AI API 호출 횟수: 1회 (최대 2회)
+[NOTE] 생성된 PR 제목과 본문은 초안입니다. 내용을 검토한 뒤 PR에 붙여 넣으세요.
+cspag5955@c3r6s1 AI-SW-Basic % env -u AI_API_KEY -u ANTHROPIC_API_KEY \ b3-2/.venv/bin/python b3-2/main.py commit --intent "..."
+
+env:  b3-2/.venv/bin/python: No such file or directory
+cspag5955@c3r6s1 AI-SW-Basic % env -u AI_API_KEY -u ANTHROPIC_API_KEY \ b3-2/main.py commit --intent "..." 
+
+env:  b3-2/main.py: No such file or directory
+cspag5955@c3r6s1 AI-SW-Basic % env -u AI_API_KEY -u ANTHROPIC_API_KEY \ python b3-2/main.py commit --intent "..."               
+
+env:  python: No such file or directory
+cspag5955@c3r6s1 AI-SW-Basic % env -u AI_API_KEY -u ANTHROPIC_API_KEY b3-2/.venv/bin/python b3-2/main.py commit --intent "..."
+
+[ERROR] AI_API_KEY 환경변수가 설정되지 않았습니다.
+## 예) export AI_API_KEY="YOUR_KEY"
+## API 없이 흐름만 확인하려면 --mock 옵션을 사용하세요.
+cspag5955@c3r6s1 AI-SW-Basic % git status --short
+ D "b3-1/b3-1 \355\217\211\352\260\200\354\247\210\353\254\270"
+ D b3-1/mini_redis/README.md
+ D b3-1/mini_redis/__init__.py
+ D b3-1/mini_redis/__main__.py
+ D b3-1/mini_redis/cli.py
+ D b3-1/mini_redis/hashmap.py
+ D b3-1/mini_redis/heap.py
+ D b3-1/mini_redis/linked_list.py
+ D b3-1/mini_redis/store.py
+ D "b3-1/\341\204\221\341\205\247\341\206\274\341\204\200\341\205\241_\341\204\207\341\205\241\341\206\253\341\204\200\341\205\241\341\204\222\341\205\264.html"
+ D "b3-1/\352\260\200\354\235\264\353\223\234.md"
+ D "b3-1/\352\263\274\354\240\234"
+ D "b3-1/\353\260\234\355\221\234\354\236\220\353\243\214/0_README.md"
+ D "b3-1/\353\260\234\355\221\234\354\236\220\353\243\214/MiniRedis_\355\217\211\352\260\200\353\214\200\353\271\204_\354\204\244\353\252\205\354\236\220\353\243\214.html"
+ D "b3-1/\353\260\234\355\221\234\354\236\220\353\243\214/MiniRedis_\355\217\211\352\260\200\353\214\200\353\271\204_\354\204\244\353\252\205\354\236\220\353\243\214.pdf"
+ D "b3-1/\353\260\234\355\221\234\354\236\220\353\243\214/build_presentation.py"
+ D "b3-1/\353\260\234\355\221\234\354\236\220\353\243\214/deck_source/project/deck.css"
+ D "b3-1/\353\260\234\355\221\234\354\236\220\353\243\214/deck_source/project/deck.json"
+ D "b3-1/\353\260\234\355\221\234\354\236\220\353\243\214/deck_source/project/slides/arch.html"
+ D "b3-1/\353\260\234\355\221\234\354\236\220\353\243\214/deck_source/project/slides/bigo.html"
+ D "b3-1/\353\260\234\355\221\234\354\236\220\353\243\214/deck_source/project/slides/chaining.html"
+ D "b3-1/\353\260\234\355\221\234\354\236\220\353\243\214/deck_source/project/slides/cover.html"
+ D "b3-1/\353\260\234\355\221\234\354\236\220\353\243\214/deck_source/project/slides/d1.html"
+ D "b3-1/\353\260\234\355\221\234\354\236\220\353\243\214/deck_source/project/slides/d2.html"
+ D "b3-1/\353\260\234\355\221\234\354\236\220\353\243\214/deck_source/project/slides/d3.html"
+ D "b3-1/\353\260\234\355\221\234\354\236\220\353\243\214/deck_source/project/slides/d4.html"
+ D "b3-1/\353\260\234\355\221\234\354\236\220\353\243\214/deck_source/project/slides/demo-err.html"
+ D "b3-1/\353\260\234\355\221\234\354\236\220\353\243\214/deck_source/project/slides/demo-lru.html"
+ D "b3-1/\353\260\234\355\221\234\354\236\220\353\243\214/deck_source/project/slides/demo-string.html"
+ D "b3-1/\353\260\234\355\221\234\354\236\220\353\243\214/deck_source/project/slides/demo-ttl.html"
+ D "b3-1/\353\260\234\355\221\234\354\236\220\353\243\214/deck_source/project/slides/dll-node.html"
+ D "b3-1/\353\260\234\355\221\234\354\236\220\353\243\214/deck_source/project/slides/dll-ops.html"
+ D "b3-1/\353\260\234\355\221\234\354\236\220\353\243\214/deck_source/project/slides/evict.html"
+ D "b3-1/\353\260\234\355\221\234\354\236\220\353\243\214/deck_source/project/slides/get-flow.html"
+ D "b3-1/\353\260\234\355\221\234\354\236\220\353\243\214/deck_source/project/slides/hash-fn.html"
+ D "b3-1/\353\260\234\355\221\234\354\236\220\353\243\214/deck_source/project/slides/heap.html"
+ D "b3-1/\353\260\234\355\221\234\354\236\220\353\243\214/deck_source/project/slides/lazy.html"
+ D "b3-1/\353\260\234\355\221\234\354\236\220\353\243\214/deck_source/project/slides/lfu.html"
+ D "b3-1/\353\260\234\355\221\234\354\236\220\353\243\214/deck_source/project/slides/lru-touch.html"
+ D "b3-1/\353\260\234\355\221\234\354\236\220\353\243\214/deck_source/project/slides/lru-why.html"
+ D "b3-1/\353\260\234\355\221\234\354\236\220\353\243\214/deck_source/project/slides/memmodel.html"
+ D "b3-1/\353\260\234\355\221\234\354\236\220\353\243\214/deck_source/project/slides/overview.html"
+ D "b3-1/\353\260\234\355\221\234\354\236\220\353\243\214/deck_source/project/slides/qa.html"
+ D "b3-1/\353\260\234\355\221\234\354\236\220\353\243\214/deck_source/project/slides/resize.html"
+ D "b3-1/\353\260\234\355\221\234\354\236\220\353\243\214/deck_source/project/slides/scale.html"
+ D "b3-1/\353\260\234\355\221\234\354\236\220\353\243\214/deck_source/project/slides/summary.html"
+ D "b3-1/\353\260\234\355\221\234\354\236\220\353\243\214/\353\260\234\355\221\234\354\236\220_\354\204\244\353\252\205\353\205\270\355\212\270.md"
+ D "b3-1/\354\213\244\354\240\234\355\217\211\352\260\200\355\225\255\353\252\251"
+ D "b3-1/\354\240\234\354\266\234/results/01_string_\352\270\260\353\263\270\353\252\205\353\240\271\354\226\264.txt"
+ D "b3-1/\354\240\234\354\266\234/results/02_\353\251\224\353\252\250\353\246\254\352\264\200\353\246\254_LRU\354\240\234\352\261\260.txt"
+ D "b3-1/\354\240\234\354\266\234/results/03_TTL_\354\213\244\354\240\234\353\247\214\353\243\214.txt"
+ D "b3-1/\354\240\234\354\266\234/results/04_\354\227\220\353\237\254\354\266\234\353\240\245_\355\221\234\354\244\2003\354\242\205.txt"
+ D "b3-1/\354\240\234\354\266\234/results/05_OOM_\353\213\250\354\235\274\354\227\224\355\212\270\353\246\254\354\264\210\352\263\274.txt"
+ D "b3-1/\354\240\234\354\266\234/results/06_TTL_\354\227\243\354\247\200\354\274\200\354\235\264\354\212\244.txt"
+ D "b3-1/\354\240\234\354\266\234/results/07_\352\260\222\355\214\214\354\213\261_\353\224\260\354\230\264\355\221\234.txt"
+ D "b3-1/\354\240\234\354\266\234/results/08_\355\225\264\354\213\234\353\247\265_\355\231\225\354\236\245_\353\214\200\353\237\211\354\202\275\354\236\205.txt"
+ D "b3-1/\354\240\234\354\266\234/results/09_CLI_\354\242\205\353\243\214.txt"
+ D "b3-1/\354\240\234\354\266\234/results/10_\354\230\210\354\231\270\354\262\230\353\246\254_\354\227\243\354\247\200\354\274\200\354\235\264\354\212\244.txt"
+ D "b3-1/\354\240\234\354\266\234/\354\213\244\355\226\211\352\262\260\352\263\274.md"
+ D "b3-1/\354\265\234\354\242\205\352\262\200\354\210\230\352\262\260\352\263\274.md"
+ D "b3-1/\355\217\211\352\260\200_\353\260\230\352\260\200\355\235\254.html"
+ D "b3-1/\355\217\211\352\260\200\354\247\210\353\254\270_\354\204\244\353\252\205\354\236\220\353\243\214.md"
+?? "b3-1_Mini Redis/"
+cspag5955@c3r6s1 AI-SW-Basic % python b3-2/main.py commit                                                                     
+[ERROR] anthropic 패키지가 설치되지 않았습니다. `python3 -m pip install -r requirements.txt`를 실행하세요.
+cspag5955@c3r6s1 AI-SW-Basic % b3-2/.venv/bin/python b3-2/main.py commit         
+[INFO] Git status 수집 완료: 123개 파일 변경 감지
+[INFO] Git diff 수집 완료: 14112줄
+[INFO] 컨벤션: 기본 컨벤션 (Conventional Commits) (내장 기본값)
+수정 의도를 입력하세요 (Enter: 건너뛰기)> test입니다 ! 
+[INFO] 사용자 입력 수집 완료: 수정 의도 9자
+[INFO] safe-mode OFF: diff 전체를 전송합니다.
+[WARN] diff가 14112줄입니다. 비용/민감정보를 줄이려면 --safe-mode를 권장합니다.
+[INFO] AI API 요청 중... (model=claude-opus-5-5, effort=low, max_tokens=16000, 1회차)
+[INFO] 응답 수신: stop_reason=end_turn, 입력 토큰 421996개, 출력 토큰 255개 (사고 토큰 포함)
+[DONE] 커밋 메시지 생성 완료
+
+--- Commit Message --- (제목 38자)
+chore: b3-1 폴더를 b3-1_Mini Redis로 이름 변경
+
+- b3-1/ 하위 파일 61개를 삭제하고 b3-1_Mini Redis/에 동일 내용으로 추가
+- diff상 파일 내용 변경은 없어 경로만 바뀐 디렉터리 이동으로 보임
+- 이동 의도는 diff에 없음(입력이 "test입니다 !"뿐), 확인 필요
+- 문서의 `cd b3-1` 실행 경로 안내가 새 경로와 맞지 않아 확인 필요
+- b3-1/평가_반가희.html은 status에 중복 표기, 실제 개수는 확인 필요
+----------------------
+
+--- Validation ---
+[OK] 제목 길이/본문 구조/불릿 검증 통과
+[WARN] 본문 불릿이 5개로 권장 3개를 넘습니다.
+[INFO] safe-mode OFF
+[INFO] AI API 호출 횟수: 1회 (최대 2회)
+[NOTE] 생성된 커밋 메시지는 초안입니다. 내용을 검토한 뒤 git commit에 사용하세요.
+cspag5955@c3r6s1 AI-SW-Basic % 

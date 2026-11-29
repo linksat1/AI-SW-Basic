@@ -1,0 +1,15 @@
+<section id="validate">
+<p class="goal-tag">과제 목표 ⑤</p>
+<h2 style="margin-top:20px">AI 답도 검사합니다: 정리 → 검사 → 재요청 → 보정</h2>
+<div class="grid4">
+<div class="card rise" style="--i:0"><p class="num">1</p><p class="t">정리</p><p class="small">### Summary, * 불릿 같은 표기 차이를 표준 모양으로. 내용은 그대로.</p></div>
+<div class="card rise" style="--i:1"><p class="num">2</p><p class="t">검사</p><p class="small">제목 72자 이하? 4칸 모두 있나? 칸마다 불릿이 있나?</p></div>
+<div class="card hot rise" style="--i:2"><p class="num">3</p><p class="t">1회 재요청</p><p class="small">틀린 점 목록을 질문지에 붙여 딱 한 번만 다시 요청</p></div>
+<div class="card rise" style="--i:3"><p class="num">4</p><p class="t">보정</p><p class="small">그래도 틀리면 제목을 자르고, 빈 칸에 “직접 작성” 표시</p></div>
+</div>
+<div style="display:flex;gap:48px;align-items:center;margin-top:44px">
+<p class="stat" style="color:#B26F0E;white-space:nowrap">최대 2회</p>
+<p class="body" style="color:var(--ink-soft)">한 번 실행할 때 AI 호출 횟수의 상한입니다. 비용을 미리 알 수 있고, 호출 횟수는 매번 화면에 찍힙니다. 50자를 넘는 제목처럼 권장 규칙 위반은 경고만 보여 줍니다.</p>
+</div>
+<aside>과제 목표 5번, 검증과 다듬기입니다. AI는 가끔 형식을 어깁니다. 형식이 들쭉날쭉하면 리뷰 문서로 바로 쓸 수 없으니, 프로그램이 네 단계로 처리합니다. 첫째, 정리. 샵 세 개나 별표 불릿처럼 표기만 다른 것은 내용을 바꾸지 않고 표준 모양으로 맞춥니다. 둘째, 검사. 제목이 72자 이하인지, 네 칸이 다 있는지, 칸마다 불릿이 있는지 봅니다. 셋째, 틀렸으면 무엇이 틀렸는지 목록을 질문지에 붙여 딱 한 번만 다시 요청합니다. 넷째, 그래도 틀리면 프로그램이 직접 고칩니다. 제목을 72자로 자르고, 빠진 칸에는 ‘검토 후 직접 작성하세요’라는 불릿을 넣습니다. 재요청을 한 번으로 제한한 이유는 비용입니다. 과제가 한 번 실행에 요청 1~2회를 권장하기 때문에, 최대 두 번으로 묶었습니다.</aside>
+</section>

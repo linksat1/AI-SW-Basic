@@ -1,0 +1,15 @@
+<section id="files">
+<p class="eyebrow">② 프로그램이 하는 일 · 파일 구조</p>
+<h2>단계마다 담당 파일이 따로 있어요</h2>
+<table>
+<tr class="head"><th style="width:28%">파일 (ai_code_desc/)</th><th style="width:16%">별명</th><th style="width:42%">하는 일</th><th style="width:14%">단계</th></tr>
+<tr><td>cli.py</td><td>지휘자</td><td>옵션을 받고 6단계 순서를 조립</td><td>전체</td></tr>
+<tr class="band"><td>git_context.py</td><td>수집 담당</td><td>git status · git diff 실행</td><td>1</td></tr>
+<tr><td>safe_mode.py</td><td>보안 담당</td><td>비밀값 가리기, 전송량 제한</td><td>3</td></tr>
+<tr class="band"><td>generator.py</td><td>편집 담당</td><td>질문지 작성, 답 검사 · 정리 · 출력</td><td>4 · 5 · 6</td></tr>
+<tr><td>ai_client.py</td><td>통신 담당</td><td>Claude API 호출, 오류 해석</td><td>4</td></tr>
+<tr class="band"><td>convention.py</td><td>규칙 담당</td><td>팀 작성 규칙 파일 읽기</td><td>보너스</td></tr>
+</table>
+<div class="say"><p class="say-k">왜 나눴을까?</p><p class="say-t">한 파일에 몰면 어디를 고쳐야 할지 찾기 어렵습니다. 역할별로 나누면 <b>고칠 곳이 바로 보이고, 하나씩 테스트</b>할 수 있습니다.</p></div>
+<aside>프로그램은 한 파일에 몰아 쓰지 않고 역할별로 나눴습니다. 회사의 부서처럼 생각하면 쉽습니다. cli.py는 지휘자로, 사용자가 준 옵션을 받고 여섯 단계를 순서대로 부릅니다. git_context.py는 Git 명령을 실행해 자료를 모으고, safe_mode.py는 비밀값을 가립니다. generator.py는 질문지를 만들고, 돌아온 답을 검사하고 정리해서 화면에 찍습니다. ai_client.py는 실제로 인터넷을 통해 Claude와 통신하고, 실패하면 원인을 해석합니다. convention.py는 보너스 과제로 만든 팀 규칙 파일을 읽습니다. 시작점은 b3-2 폴더의 main.py이고, 이 파일이 cli.py를 부릅니다.</aside>
+</section>

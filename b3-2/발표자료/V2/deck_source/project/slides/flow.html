@@ -1,0 +1,20 @@
+<section id="flow">
+<p class="eyebrow">② 프로그램이 하는 일</p>
+<h2>명령 한 줄 뒤에서 일어나는 6단계</h2>
+<div class="grid6">
+<div class="card rise" style="--i:0;padding:28px 24px"><p class="num">1</p><p class="t">수집</p><p class="small">Git에서 바뀐 파일과 줄을 모읍니다</p></div>
+<div class="card rise" style="--i:1;padding:28px 24px"><p class="num">2</p><p class="t">의도 입력</p><p class="small">무엇을 왜 고쳤는지 한 문장</p></div>
+<div class="card rise" style="--i:2;padding:28px 24px"><p class="num">3</p><p class="t">안전 모드</p><p class="small">비밀값을 가리고 양을 줄입니다</p></div>
+<div class="card hot rise" style="--i:3;padding:28px 24px"><p class="num">4</p><p class="t">AI 호출</p><p class="small">질문지를 Claude에 보냅니다</p></div>
+<div class="card rise" style="--i:4;padding:28px 24px"><p class="num">5</p><p class="t">검증</p><p class="small">형식 검사, 틀리면 1회 재요청</p></div>
+<div class="card rise" style="--i:5;padding:28px 24px"><p class="num">6</p><p class="t">출력</p><p class="small">터미널에 제목과 본문 표시</p></div>
+</div>
+<div class="term" style="margin-top:36px">
+<p class="amb">$ python3 b3-2/main.py describe --safe-mode --intent "로그인 예외 처리를 보완했다"</p>
+<p class="dim">[INFO] Git status 수집 완료: 2개 파일 변경 감지</p>
+<p class="dim">[INFO] Git diff 수집 완료: 41줄</p>
+<p class="dim">[INFO] AI API 요청 중... (model=claude-opus-5-5, effort=low, 1회차)</p>
+<p class="grn">[DONE] 코드 설명 생성 완료</p>
+</div>
+<aside>사용자가 하는 일은 describe 명령 한 줄을 치는 것뿐입니다. 그 뒤에서 여섯 단계가 자동으로 진행됩니다. 1단계, Git에서 바뀐 파일과 줄을 모읍니다. 2단계, 사용자가 무엇을 왜 고쳤는지 한 문장을 입력합니다. --intent 옵션으로 줘도 되고, 생략하면 프로그램이 물어봅니다. 3단계, 안전 모드를 켰다면 비밀번호 같은 값을 가립니다. 4단계, 질문지를 Claude에 보냅니다. 5단계, 받은 답이 형식에 맞는지 검사합니다. 6단계, 터미널에 보여 줍니다. 아래 화면처럼 단계마다 [INFO] 줄이 찍혀서 지금 어디까지 왔는지 알 수 있습니다. 바뀐 내용이 하나도 없으면 1단계에서 ‘변경 사항이 없습니다’라고 알리고 바로 끝납니다.</aside>
+</section>

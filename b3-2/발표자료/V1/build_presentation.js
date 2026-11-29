@@ -8,7 +8,7 @@ const sharp = require("sharp");
 const fa = require("react-icons/fa");
 
 const { applyTheme } = require(process.argv[2]);
-const OUT = path.join(__dirname, "AI코드설명도우미_과제설명.pptx");
+const OUT = path.join(__dirname, "AI코드설명도우미_과제설명_V1.pptx");
 
 const THEME = {
   name: "AI Code Desc",

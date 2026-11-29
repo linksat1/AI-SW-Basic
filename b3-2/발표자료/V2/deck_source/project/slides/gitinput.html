@@ -1,0 +1,23 @@
+<section id="gitinput">
+<p class="goal-tag">과제 목표 ③</p>
+<h2 style="margin-top:20px">Git 명령 결과가 그대로 AI의 자료가 됩니다</h2>
+<div style="display:grid;grid-template-columns:1fr 96px 1fr;gap:24px;align-items:center">
+<div style="display:flex;flex-direction:column;gap:16px">
+<div class="card" style="padding:22px 30px;gap:4px"><p class="t mono" style="font-size:24px">git status --porcelain</p><p class="small">바뀐 파일 목록 (프로그램이 읽기 쉬운 형식)</p></div>
+<div class="card" style="padding:22px 30px;gap:4px"><p class="t mono" style="font-size:24px">git diff  /  git diff --cached</p><p class="small">고친 줄 (git add 전과 후 모두)</p></div>
+<div class="card" style="padding:22px 30px;gap:4px"><p class="t mono" style="font-size:24px">git diff --no-index</p><p class="small">새로 만든 파일의 내용</p></div>
+</div>
+<x-shape kind="arrow-right" style="background:var(--teal);width:96px;height:48px"></x-shape>
+<div class="term" style="gap:2px">
+<p class="dim">질문지 (user 프롬프트)</p>
+<p class="amb">## 수정 의도 (작성자 입력)</p>
+<p class="grn">## 변경 파일 목록 (git status)</p>
+<p class="grn">## git status --porcelain</p>
+<p class="grn">## git diff</p>
+<p class="amb">## 작성 규칙</p>
+<p class="amb">## 출력 형식 (TITLE / BODY)</p>
+</div>
+</div>
+<div class="say"><p class="say-k">이렇게 설명하세요</p><p class="say-t">“Python이 Git 명령을 대신 실행해 출력 글자를 받고, 그 글자를 질문지의 정해진 칸에 붙여 넣습니다.”</p></div>
+<aside>과제 목표 3번, Git 결과를 프로그램 입력으로 연결하는 방법입니다. 사람이 터미널에 git 명령을 치는 대신, Python 프로그램이 subprocess라는 기능으로 git 명령을 직접 실행하고 화면에 나올 글자를 받아 옵니다. git status --porcelain은 바뀐 파일 목록을 프로그램이 읽기 쉬운 형식으로 줍니다. git diff는 아직 add하지 않은 변경, git diff --cached는 add한 변경을 줍니다. 새로 만든 파일은 보통 git diff에 안 나오기 때문에 --no-index라는 옵션으로 빈 파일과 비교해서 내용을 얻습니다. 이렇게 모은 글자를 오른쪽 질문지의 초록색 칸에 그대로 붙이고, 노란색 칸에는 작성자 의도와 작성 규칙, 출력 형식을 넣습니다. 과제 제약에 따라 Git은 status와 diff만 쓰고, push 같은 원격 작업은 하지 않습니다.</aside>
+</section>

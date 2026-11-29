@@ -1,0 +1,29 @@
+<section id="safe">
+<p class="eyebrow">③ 핵심 개념 · 보안</p>
+<h2>안전 모드: 비밀은 가리고, 보내는 양은 줄이고</h2>
+<div class="grid2">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p class="small" style="font-weight:700;color:#9A3A2B">--safe-mode 끄면 (그대로 전송)</p>
+<div class="term">
+<p class="amb">+API_KEY = "sk-ant-api03-abcd..."</p>
+<p class="amb">+ADMIN_EMAIL = "admin@example.com"</p>
+<p class="amb">+SUPPORT_PHONE = "010-1234-5678"</p>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:12px">
+<p class="small" style="font-weight:700;color:var(--teal)">--safe-mode 켜면 (가린 뒤 전송)</p>
+<div class="term">
+<p class="grn">+API_KEY = "[MASKED_ANTHROPIC_KEY]"</p>
+<p class="grn">+ADMIN_EMAIL = "[MASKED_EMAIL]"</p>
+<p class="grn">+SUPPORT_PHONE = "[MASKED_PHONE]"</p>
+</div>
+</div>
+</div>
+<div class="grid3" style="margin-top:40px">
+<div><p class="stat">10개</p><p class="small" style="margin-top:8px">한 번에 보내는 최대 파일 수 (--max-files)</p></div>
+<div><p class="stat">200줄</p><p class="small" style="margin-top:8px">보내는 최대 diff 줄 수 (--max-diff-lines)</p></div>
+<div><p class="stat" style="font-size:72px;line-height:96px">--dry-run</p><p class="small" style="margin-top:8px">AI에 보낼 내용을 비용 없이 먼저 확인</p></div>
+</div>
+<p class="small" style="margin-top:28px">화면의 키와 연락처는 시연용 가짜 값입니다. 가릴 패턴은 --mask-pattern으로 더할 수 있습니다.</p>
+<aside>git diff에는 실수로 넣은 API Key, 이메일, 전화번호가 섞여 있을 수 있습니다. 그대로 보내면 그 정보가 AI 회사 서버로 나갑니다. 과제는 이를 막는 안전장치를 요구합니다. 안전 모드를 켜면 두 가지를 합니다. 첫째, 마스킹. 정규표현식이라는 글자 패턴 규칙으로 키, 토큰, 비밀번호, 이메일, 전화번호를 찾아 [MASKED]로 바꿉니다. 둘째, 전송 제한. 기본으로 최대 10개 파일, 200줄까지만 보내서 비용과 노출을 줄입니다. 숫자는 옵션으로 바꿀 수 있습니다. 실행 전에 --dry-run을 쓰면 AI에 실제로 보낼 질문지를 비용 없이 먼저 볼 수 있습니다. 주의할 점도 있습니다. 수정 의도와 파일 이름은 가리지 않으니 거기에는 민감정보를 적지 말아야 합니다. 그리고 API Key 자체는 코드가 아니라 환경변수에만 둡니다.</aside>
+</section>

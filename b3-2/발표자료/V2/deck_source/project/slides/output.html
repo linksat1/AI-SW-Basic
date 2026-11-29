@@ -1,0 +1,28 @@
+<section id="output">
+<p class="eyebrow">② 프로그램이 하는 일 · 결과물</p>
+<h2>결과물은 늘 같은 모양: 제목 1줄 + 4칸</h2>
+<div style="display:grid;grid-template-columns:1.1fr 1fr;gap:56px">
+<div class="term">
+<p class="dim">--- Description Title --- (24자)</p>
+<p class="amb"><b>feat: 세션 검증과 예외 처리 구조 보완</b></p>
+<p class="dim">--- Description Body ---</p>
+<p class="grn">## Summary</p>
+<p>- 빈 입력과 비활성 세션을 명확히 거부</p>
+<p class="grn">## What Changed</p>
+<p>- session.py: validate_session() 추가</p>
+<p class="grn">## Why It Was Needed</p>
+<p>- 빈 사용자명으로도 세션이 만들어짐</p>
+<p class="grn">## How to Verify</p>
+<p>- create_session("")이 오류를 내는지 확인</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:22px">
+<div><p style="font-size:30px;font-weight:700;margin:0;color:#8A5A0B">제목 1줄</p><p class="small">50자 이내 권장, 72자를 넘으면 안 됨</p></div>
+<div><p style="font-size:30px;font-weight:700;margin:0;color:var(--teal)">Summary · 요약</p><p class="small">무엇이 좋아졌는지 한두 줄</p></div>
+<div><p style="font-size:30px;font-weight:700;margin:0;color:var(--teal)">What Changed · 핵심 변경</p><p class="small">바뀐 파일(모듈) 1~3개를 이름으로</p></div>
+<div><p style="font-size:30px;font-weight:700;margin:0;color:var(--teal)">Why It Was Needed · 이유</p><p class="small">예전에 무엇이 문제였는지</p></div>
+<div><p style="font-size:30px;font-weight:700;margin:0;color:var(--teal)">How to Verify · 확인 방법</p><p class="small">리뷰어가 직접 해 볼 수 있는 확인 절차</p></div>
+<p class="small" style="margin-top:8px"><b>규칙:</b> 4칸 모두 있어야 하고, 칸마다 “- ” 불릿이 1개 이상.</p>
+</div>
+</div>
+<aside>AI가 아무렇게나 쓰면 쓸모가 없기 때문에 과제는 결과물 모양을 정해 두었습니다. 맨 위에 제목 한 줄이 있고, 50자 이내를 권장하며 72자를 넘으면 안 됩니다. 본문은 네 칸입니다. Summary는 요약, What Changed는 무엇이 바뀌었는지, Why It Was Needed는 왜 바꿔야 했는지, How to Verify는 리뷰어가 어떻게 확인하는지입니다. 칸마다 빼기 기호로 시작하는 항목이 하나 이상 있어야 합니다. 이 모양을 지켰는지 프로그램이 마지막에 직접 검사합니다. 제목과 본문은 구분선으로 나뉘어 있어서 그대로 복사해 리뷰나 발표에 쓸 수 있습니다.</aside>
+</section>

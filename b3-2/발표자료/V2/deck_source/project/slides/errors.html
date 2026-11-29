@@ -1,0 +1,16 @@
+<section id="errors">
+<p class="goal-tag">과제 목표 ① · 예외 대응</p>
+<h2 style="margin-top:20px">실패하면 원인과 해결 방법을 알려 줍니다</h2>
+<table class="tight">
+<tr class="head"><th style="width:24%">상황</th><th style="width:50%">화면에 나오는 안내</th><th style="width:26%">이렇게 해결</th></tr>
+<tr><td>바뀐 내용이 없음</td><td>변경 사항이 없습니다. … 종료합니다.</td><td>코드를 고친 뒤 실행</td></tr>
+<tr class="band"><td>API Key 없음</td><td>AI_API_KEY 환경변수가 설정되지 않았습니다.</td><td>export로 키 설정</td></tr>
+<tr><td>잘못된 키 (401)</td><td>인증 실패(401): API Key가 올바른지 확인하세요.</td><td>키를 다시 확인</td></tr>
+<tr class="band"><td>모델 이름 오류 (404)</td><td>모델을 찾을 수 없음(404): --model 값을 확인하세요.</td><td>모델 ID 수정</td></tr>
+<tr><td>요청이 너무 많음 (429)</td><td>요청 한도 초과(429): 잠시 후 다시 실행하세요.</td><td>잠시 기다리기</td></tr>
+<tr class="band"><td>인터넷 끊김</td><td>네트워크 오류: API 서버에 연결할 수 없습니다.</td><td>연결 확인</td></tr>
+<tr><td>엉뚱한 폴더</td><td>프로젝트 루트 디렉터리에서 실행하세요.</td><td>저장소 맨 위로 이동</td></tr>
+</table>
+<p class="small" style="margin-top:24px">괄호 속 숫자는 HTTP 상태 코드입니다. 401은 “출입증이 틀림”, 429는 “너무 자주 요청함”이라는 뜻입니다.</p>
+<aside>실제 서비스에서는 오류가 흔합니다. 그래서 과제는 실패할 때 원인을 포함한 메시지를 보여 주라고 요구합니다. 이 표가 그 목록입니다. 괄호 속 숫자는 HTTP 상태 코드라고 하는데, 서버가 돌려주는 결과 번호입니다. 401은 출입증, 즉 API Key가 틀렸다는 뜻이고, 404는 그런 모델이 없다는 뜻, 429는 너무 자주 요청했다는 뜻입니다. 처음 만든 버전은 이런 오류가 나면 traceback이라는 알아보기 힘든 오류 화면을 내며 멈췄는데, 지금은 모두 한 줄 안내로 바꿨습니다. 잘못된 키 경우는 실제 API에 보내서 401 메시지가 나오는 것을 확인했고, 증빙은 제출/results/04 파일에 있습니다.</aside>
+</section>

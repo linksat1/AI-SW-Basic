@@ -3,18 +3,19 @@
 <h2 style="margin-top:20px">API Key 없이 실행 → 오류 메시지 후 종료</h2>
 <div class="two">
 <div class="term">
-<p class="amb">$ env -u AI_API_KEY -u ANTHROPIC_API_KEY \</p>
-<p class="amb">&#160;&#160;python main.py commit --intent "…"</p>
+<p class="loc">위치 · ~/AI-SW-Basic (루트)</p>
+<p class="amb">env -u AI_API_KEY -u ANTHROPIC_API_KEY \</p>
+<p class="amb" style="padding-left:1.5em">python b3-2/main.py commit --intent "$INTENT"</p>
 <p class="red">[ERROR] AI_API_KEY 환경변수가 설정되지 않았습니다.</p>
 <p class="dim">## 예) export AI_API_KEY="YOUR_KEY"</p>
 <p class="dim">## API 없이 흐름만 확인하려면 --mock 옵션을</p>
 <p class="dim">## 사용하세요.</p>
-<p>&#160;&#160;(exit code: 1)</p>
+<p>(exit code: 1)</p>
 </div>
 <div class="ans">
 <p class="k">한 줄 답</p>
 <p class="one">네. AI를 부르기 전에 키를 확인하고, 없으면 원인과 설정 방법을 보여 준 뒤 종료합니다</p>
-<ul><li>exit code 1 = 실패로 종료</li><li>보내기 전에 멈추므로 비용 0원</li><li>AI_API_KEY 또는 ANTHROPIC_API_KEY를 읽음</li></ul>
+<ul><li>exit code 1 = 실패로 종료</li><li>보내기 전에 멈추므로 비용 0원</li><li>env -u: 이 명령에서만 키를 지움 (창의 키는 그대로)</li><li>AI_API_KEY 또는 ANTHROPIC_API_KEY를 읽음</li></ul>
 </div>
 </div>
 <div class="say"><p class="say-k">이렇게 답하세요</p><p class="say-t">“호출 전에 환경변수를 확인해, 없으면 설정 예시와 함께 오류로 종료합니다. 요청을 보내지 않으니 비용도 없습니다.”</p></div>

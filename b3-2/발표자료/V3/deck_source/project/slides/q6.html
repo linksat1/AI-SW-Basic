@@ -1,14 +1,20 @@
 <section id="q6">
 <div class="tags"><p class="qnum">Q6</p><p class="kind-demo">시연 · 실제 API 필요</p></div>
 <h2 style="margin-top:20px">-max-tokens · -temperature를 바꾸면 차이가 나는가?</h2>
-<table>
-<tr class="head"><th style="width:30%">명령</th><th style="width:36%">확인할 화면</th><th style="width:34%">결과</th></tr>
-<tr><td>pr -max-tokens 16000</td><td>stop_reason=end_turn, 출력 토큰 수</td><td>기준 (끝까지 작성)</td></tr>
-<tr class="band"><td>pr -max-tokens 400</td><td>stop_reason=max_tokens, 잘림 경고</td><td>재현됨: 짧아지거나 잘림 → 재요청 · 보정</td></tr>
-<tr><td>pr -effort high</td><td>출력 토큰 수, 본문 글자 수</td><td>재현됨: 더 깊이 분석</td></tr>
-<tr class="band"><td>pr -temperature 0.2</td><td>잘못된 요청(400) + 빼라는 안내</td><td>재현 불가: 현재 API가 거부</td></tr>
+<div class="term" style="margin-bottom:22px">
+<p class="loc">위치 · ~/AI-SW-Basic (루트) · 실제 API Key 필요</p>
+<p class="amb">python b3-2/main.py pr --safe-mode --intent "$INTENT" -max-tokens 16000</p>
+<p class="amb">python b3-2/main.py pr --safe-mode --intent "$INTENT" -max-tokens 400</p>
+<p class="amb">python b3-2/main.py pr --safe-mode --intent "$INTENT" -effort high</p>
+<p class="amb">python b3-2/main.py pr --safe-mode --intent "$INTENT" -temperature 0.2</p>
+</div>
+<table style="font-size:23px">
+<tr class="head"><th style="width:22%">바꾼 옵션</th><th style="width:40%">확인할 화면</th><th style="width:38%">결과</th></tr>
+<tr><td>-max-tokens 16000</td><td>stop_reason=end_turn, 출력 토큰 수</td><td>기준 (끝까지 작성)</td></tr>
+<tr class="band"><td>-max-tokens 400</td><td>stop_reason=max_tokens, 잘림 경고</td><td>재현됨: 짧아지거나 잘림 → 재요청 · 보정</td></tr>
+<tr><td>-effort high</td><td>출력 토큰 수, 본문 글자 수</td><td>재현됨: 더 깊이 분석</td></tr>
+<tr class="band"><td>-temperature 0.2</td><td>잘못된 요청(400) + 빼라는 안내</td><td>재현 불가: 현재 API가 거부</td></tr>
 </table>
-<p class="small" style="margin-top:20px">실제 호출 뒤 “[INFO] 응답 수신: stop_reason=…, 출력 토큰 N개”가 찍혀 숫자로 비교합니다. 스크립트가 본문 글자 수도 계산합니다.</p>
 <div class="say"><p class="say-k">이렇게 답하세요</p><p class="say-t">“max_tokens를 줄이면 잘리는 것이 재현되고, 디테일은 effort로 달라집니다. temperature는 현재 API가 거부해 재현할 수 없고, 도구가 이유를 안내합니다.”</p></div>
 <aside>Q6, 파라미터를 바꾸면 결과가 달라지는지입니다. 이 문항만 실제 API Key가 있어야 시연할 수 있습니다.
 

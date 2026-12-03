@@ -3,21 +3,24 @@
 <h2 style="margin-top:20px">루트에서 커밋 메시지 생성 명령 → 커밋 메시지 출력</h2>
 <div class="two">
 <div class="term">
-<p class="amb">$ python main.py commit --safe-mode --intent "…"</p>
+<p class="loc">위치 · ~/AI-SW-Basic (루트)</p>
+<p class="amb">pwd</p>
+<p class="grn">/Users/cspag5955/AI-SW-Basic</p>
+<p class="amb">python b3-2/main.py commit --safe-mode --intent "$INTENT"</p>
 <p class="dim">[INFO] Git status 수집 완료: 2개 파일 변경 감지</p>
 <p class="grn">[DONE] 커밋 메시지 생성 완료</p>
 <p class="dim">--- Commit Message --- (제목 21자)</p>
-<p class="amb">feat: 세션 검증과 예외 처리 보완</p>
-<p>&#160;</p>
+<p>feat: 세션 검증과 예외 처리 보완</p>
 <p>- session.py에 SessionError와 검증 추가</p>
-<p>- 빈 사용자로 세션이 만들어지던 문제 해결</p>
 <p class="dim">--- Validation ---</p>
 <p class="grn">[OK] 제목 길이/본문 구조/불릿 검증 통과</p>
+<p class="amb">cd b3-2 &amp;&amp; python main.py commit; cd ..</p>
+<p class="red">[ERROR] 프로젝트 루트 디렉터리에서 실행하세요.</p>
 </div>
 <div class="ans">
 <p class="k">한 줄 답</p>
 <p class="one">네. commit 명령이 Git 형식 그대로 제목 · 빈 줄 · 불릿 본문을 보여 줍니다</p>
-<ul><li>하위 폴더에서 실행하면 루트 경로를 알려 주고 멈춤</li><li>제목 글자 수와 검증 결과를 함께 표시</li><li>마지막 줄: “초안이니 검토 후 git commit에 사용”</li></ul>
+<ul><li>하위 폴더에서 실행하면 루트 경로를 알려 주고 멈춤</li><li>화면은 예시. 실제 문장은 지금 저장소의 변경에 따라 다름</li><li>제목 글자 수와 검증 결과를 함께 표시</li><li>마지막 줄: “초안이니 검토 후 git commit에 사용”</li></ul>
 </div>
 </div>
 <div class="say"><p class="say-k">이렇게 답하세요</p><p class="say-t">“루트에서 commit을 실행하면 Git 변경과 의도를 AI에 보내 커밋 메시지를 Git 형식 그대로 출력합니다.”</p></div>

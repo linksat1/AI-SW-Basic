@@ -3,14 +3,18 @@
 <h2>처음 한 번만: 가상환경, 설치, 테스트</h2>
 <div class="two">
 <div class="term">
-<p class="lbl">b3-2 폴더에서</p>
-<p class="amb">$ python3.12 -m venv .venv</p>
+<p class="loc">위치 · ~/AI-SW-Basic/b3-2 (설치만 여기서)</p>
+<p class="amb">cd ~/AI-SW-Basic/b3-2</p>
+<p class="amb">python3.12 -m venv .venv</p>
 <p class="dim"># 환경에 따라 python3.14 도 가능</p>
-<p class="amb">$ .venv/bin/python -m pip install -r requirements.txt</p>
-<p class="amb">$ .venv/bin/python -B -m unittest discover -s tests</p>
-<p class="dim">...</p>
+<p class="amb">.venv/bin/python -m pip install -r requirements.txt</p>
+<p class="amb">.venv/bin/python -B -m unittest discover -s tests</p>
 <p class="grn">Ran 35 tests in 4.0s</p>
 <p class="grn">OK</p>
+<p class="amb">source .venv/bin/activate</p>
+<p class="amb">unalias python 2&gt;/dev/null</p>
+<p class="amb">cd ~/AI-SW-Basic</p>
+<p class="dim"># 루트로 돌아와 다음 장으로</p>
 </div>
 <div class="ans">
 <p class="k">순서대로</p>
@@ -19,5 +23,5 @@
 </div>
 </div>
 <div class="say"><p class="say-k">이렇게 말하세요</p><p class="say-t">“가상환경에 라이브러리를 설치하고, 자동 테스트 35개가 통과하는 것으로 설치를 확인했습니다.”</p></div>
-<aside>처음 구동하는 방법입니다. 이 세 단계는 처음 한 번만 하면 됩니다. 첫째, 가상환경을 만듭니다. 가상환경은 이 프로젝트 전용 파이썬 공간이라서 다른 프로젝트의 패키지와 섞이지 않습니다. Python 3.10 이상이 필요하고, 3.12와 3.14에서 모두 확인했습니다. 설치된 버전에 따라 python3.12 대신 python3.14를 써도 됩니다. Windows에서는 별도 자료 V3_Windows를 보세요. 둘째, requirements.txt로 라이브러리를 설치합니다. 설치되는 것은 Anthropic이 만든 Claude용 SDK, 즉 anthropic 라이브러리 하나뿐이고, 나머지는 파이썬 기본 기능만 씁니다. 반드시 가상환경 안의 python으로 설치해야 합니다. 그냥 python3로 설치하면 시스템 파이썬에 설치하려다 오류가 날 수 있습니다. 셋째, 자동 테스트를 돌려 ‘Ran 35 tests, OK’가 나오는지 확인합니다. 테스트는 임시 Git 저장소를 만들어 수집, 안전 모드, 형식 검사, commit과 pr 명령까지 확인하고, 실제 AI는 부르지 않아서 비용이 들지 않습니다. 이 화면이 나오면 설치가 끝난 것입니다.</aside>
+<aside>처음 구동하는 방법입니다. 이 세 단계는 처음 한 번만 하면 됩니다. 먼저 cd ~/AI-SW-Basic/b3-2로 b3-2 폴더에 들어갑니다. 설치와 테스트만 b3-2 폴더에서 하고, 끝나면 cd ~/AI-SW-Basic으로 루트에 돌아옵니다. 첫째, 가상환경을 만듭니다. 가상환경은 이 프로젝트 전용 파이썬 공간이라서 다른 프로젝트의 패키지와 섞이지 않습니다. Python 3.10 이상이 필요하고, 3.12와 3.14에서 모두 확인했습니다. 설치된 버전에 따라 python3.12 대신 python3.14를 써도 됩니다. Windows에서는 별도 자료 V3_Windows를 보세요. 둘째, requirements.txt로 라이브러리를 설치합니다. 설치되는 것은 Anthropic이 만든 Claude용 SDK, 즉 anthropic 라이브러리 하나뿐이고, 나머지는 파이썬 기본 기능만 씁니다. 반드시 가상환경 안의 python으로 설치해야 합니다. 그냥 python3로 설치하면 시스템 파이썬에 설치하려다 오류가 날 수 있습니다. 셋째, 자동 테스트를 돌려 ‘Ran 35 tests, OK’가 나오는지 확인합니다. 테스트는 임시 Git 저장소를 만들어 수집, 안전 모드, 형식 검사, commit과 pr 명령까지 확인하고, 실제 AI는 부르지 않아서 비용이 들지 않습니다. 이 화면이 나오면 설치가 끝난 것입니다.</aside>
 </section>

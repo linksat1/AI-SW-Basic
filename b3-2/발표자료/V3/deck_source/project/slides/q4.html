@@ -3,20 +3,24 @@
 <h2 style="margin-top:20px">Git 변경이 없으면 “변경 사항이 없습니다”</h2>
 <div class="two">
 <div class="term">
-<p class="dim"># 방금 커밋만 한 깨끗한 저장소</p>
-<p class="amb">$ git status --short</p>
+<p class="loc">위치 · 임시 복사본 (커밋만 있는 깨끗한 저장소)</p>
+<p class="dim"># 실제 저장소엔 변경이 있어서 복사본에서 확인</p>
+<p class="amb">cd "$(mktemp -d)" &amp;&amp; git clone -q ~/AI-SW-Basic . &amp;&amp; pwd</p>
+<p class="dim">/var/folders/…/T/tmp.XXXX</p>
+<p class="amb">git status --short</p>
 <p class="dim">(아무것도 안 나옴)</p>
-<p class="amb">$ python main.py commit</p>
+<p class="amb">python b3-2/main.py commit</p>
 <p class="grn">[INFO] 변경 사항이 없습니다. 커밋 메시지를</p>
 <p class="grn">생성하지 않고 종료합니다.</p>
-<p>&#160;&#160;(exit code: 0)</p>
-<p class="amb">$ python main.py pr</p>
+<p class="amb">python b3-2/main.py pr</p>
 <p class="grn">[INFO] 변경 사항이 없습니다. PR 초안을 …</p>
+<p class="amb">cd ~/AI-SW-Basic</p>
+<p class="dim"># 루트로 복귀</p>
 </div>
 <div class="ans">
 <p class="k">한 줄 답</p>
 <p class="one">네. git status로 바뀐 파일이 없으면 안내만 하고 끝냅니다</p>
-<ul><li>오류가 아닌 정상 안내라서 INFO, exit code 0</li><li>AI를 부르지 않음 (비용 0원)</li><li>세 명령(describe · commit · pr) 모두 같음</li></ul>
+<ul><li>오류가 아닌 정상 안내라서 INFO, exit code 0</li><li>AI를 부르지 않음 (비용 0원)</li><li>복사본은 임시 폴더라 과제 저장소는 그대로</li><li>세 명령(describe · commit · pr) 모두 같음</li></ul>
 </div>
 </div>
 <div class="say"><p class="say-k">이렇게 답하세요</p><p class="say-t">“git status에 변경이 없으면 ‘변경 사항이 없습니다’를 출력하고, AI를 부르지 않고 정상 종료합니다.”</p></div>

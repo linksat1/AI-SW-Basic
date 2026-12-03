@@ -1,0 +1,26 @@
+<section id="check">
+<p class="eyebrow">시작 전 점검 · 1분</p>
+<h2>지금 어디에 있나? 위치부터 확인하고 시작</h2>
+<div class="two">
+<div class="term">
+<p class="lbl">터미널을 열고 한 줄씩 복사해 실행</p>
+<p class="amb">cd ~/AI-SW-Basic</p>
+<p class="amb">pwd</p>
+<p class="grn">/Users/cspag5955/AI-SW-Basic</p>
+<p class="amb">source b3-2/.venv/bin/activate</p>
+<p class="amb">unalias python 2&gt;/dev/null</p>
+<p class="dim"># python 별칭(alias)이 있으면 이 창에서만 해제</p>
+<p class="amb">which python</p>
+<p class="grn">/Users/cspag5955/AI-SW-Basic/b3-2/.venv/bin/python</p>
+<p class="amb">git status --short</p>
+<p class="dim"># 바뀐 파일 목록이 보이면 Q1~Q3 시연 가능</p>
+</div>
+<div class="ans">
+<p class="k">준비 완료 신호</p>
+<p class="one">프롬프트가 (.venv) … AI-SW-Basic % 이면 시작</p>
+<ul><li>이 자료의 명령은 모두 여기(루트)에서 실행</li><li>main.py 앞에는 항상 b3-2/ 를 붙임</li><li>.venv가 없다는 오류 → 다음 장 ① 설치부터 (끝나면 unalias도)</li><li>which python에 aliased to가 나오면 unalias 줄을 다시</li><li>새 터미널을 열면 이 장을 처음부터 다시</li></ul>
+</div>
+</div>
+<div class="say"><p class="say-k">헷갈리면</p><p class="say-t">어느 폴더에 있든 cd ~/AI-SW-Basic 를 입력하면 루트로 돌아옵니다. 프롬프트 끝의 폴더 이름을 보세요.</p></div>
+<aside>발표를 시작하기 전에 지금 터미널이 어디에 있는지부터 확인합니다. 이 도구는 Git 저장소의 맨 위 폴더, 즉 루트에서만 실행되는데, 이 과제는 AI-SW-Basic 저장소 안의 b3-2 폴더에 있습니다. 그래서 루트는 b3-2가 아니라 그 위 폴더인 AI-SW-Basic입니다. 첫 줄 cd ~/AI-SW-Basic으로 루트로 이동하고, pwd로 현재 위치를 출력해 /Users/cspag5955/AI-SW-Basic이 나오는지 봅니다. 물결표는 내 홈 폴더라는 뜻입니다. 다음으로 source 명령으로 b3-2 안의 가상환경을 켭니다. 켜지면 프롬프트 앞에 (.venv)가 붙습니다. 그런데 터미널 설정에 python 별칭(alias)이 있으면 가상환경이 켜져 있어도 python이 다른 파이썬을 실행합니다. 그래서 unalias python으로 이 창에서만 별칭을 풀어 줍니다. 별칭이 없으면 아무 일도 일어나지 않습니다. 그다음 which python이 b3-2/.venv/bin/python을 가리키는지 확인합니다. aliased to라는 글자가 나오면 별칭이 남아 있다는 뜻이니 unalias 줄을 다시 실행합니다. 가상환경은 폴더를 옮겨도 켜진 채로 유지됩니다. 마지막으로 git status --short로 아직 커밋하지 않은 변경이 있는지 봅니다. 파일 목록이 보이면 Q1부터 Q3까지 실제 저장소에서 시연할 수 있습니다. 앞으로 모든 명령 상자 맨 위에 실행 위치가 적혀 있으니, 프롬프트 끝의 폴더 이름과 같은지 확인하고 실행하면 됩니다. 루트에서는 main.py 앞에 항상 b3-2/를 붙입니다.</aside>
+</section>
